@@ -42,23 +42,60 @@ final class DeletionTests: ModelTestCase {
         try context.save()
 
         // The journal searched for one Stich: the event row holds only that one.
-        let items = JournalItem.group([shown])
-        try Deletion.delete(items.flatMap(\.entries), in: context)
+        for item in JournalItem.group([shown]) { try Deletion.deleteJournalRow(event: item.event, shown: item.entries, in: context) }
 
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<ShootingEvent>()), 1, "the event keeps its other Stiche")
         XCTAssertEqual(try context.fetch(FetchDescriptor<Entry>()).map(\.shotCount).sorted(), [5, 6])
     }
 
-    func testDeletingAWholeJournalRowKeepsTheEventWithoutStiche() throws {
+    /// The swipe left an empty «Test · 0 Schuss» row behind (Raven 2026-11-28, build 1228).
+    func testDeletingAWholeJournalRowDeletesTheEvent() throws {
         let event = ShootingEvent(date: day(1)); context.insert(event)
+        let other = addEntry(nil, on: day(2), shots: 7)
         let a = addStich(to: event, nil, shots: 10)
         let b = addStich(to: event, nil, shots: 6)
         try context.save()
 
-        try Deletion.delete(JournalItem.group([a, b]).flatMap(\.entries), in: context)
+        for item in JournalItem.group([a, b]) { try Deletion.deleteJournalRow(event: item.event, shown: item.entries, in: context) }
 
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ShootingEvent>()), 1, "the Anlass stays and is deleted on its own")
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 0)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ShootingEvent>()), [other.shootingEvent], "the row was the whole Anlass")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Entry>()), [other])
+    }
+
+    /// On the Anlass page the Stiche go one by one and the Anlass stays for the next one (Raven 2026-11-09).
+    func testDeletingTheLastStichOnTheEventPageKeepsTheEvent() throws {
+        let event = ShootingEvent(date: day(1)); context.insert(event)
+        let only = addStich(to: event, nil, shots: 10)
+        try context.save()
+
+        try Deletion.delete([only], in: context)
+
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ShootingEvent>()), [event])
+        XCTAssertTrue(Deletion.isWholeEvent([], of: event), "its journal row is now the whole, empty event")
+    }
+
+    /// An Anlass without a Stich has a journal row of its own; the swipe deletes it, as before.
+    func testDeletingTheRowOfAnEmptyEventDeletesIt() throws {
+        let event = ShootingEvent(date: day(1)); context.insert(event)
+        try context.save()
+
+        for item in JournalItem.group([], emptyEvents: [event]) {
+            try Deletion.deleteJournalRow(event: item.event, shown: item.entries, in: context)
+        }
+
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ShootingEvent>()), 0)
+    }
+
+    /// The reminders of the firearms count again, as with every deleted Stich.
+    func testDeletingAWholeJournalRowCountsTheFirearmsShotsAgain() throws {
+        let weapon = Weapon(name: "Stgw 90"); context.insert(weapon)
+        let entry = addEntry(weapon, on: day(1), shots: 20)
+        try context.save()
+
+        try Deletion.deleteJournalRow(event: entry.shootingEvent, shown: [entry], in: context)
+
+        XCTAssertEqual((weapon.entries ?? []).totalShots, 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ShootingEvent>()), 0)
     }
 
     func testDeletingAnEntryWithoutWeaponWorks() throws {

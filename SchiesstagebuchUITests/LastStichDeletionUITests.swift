@@ -39,6 +39,20 @@ final class LastStichDeletionUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Feldschiessen"].waitForExistence(timeout: 5), "The Anlass left the journal")
     }
 
+    /// A swipe on a journal row deletes the Anlass with its Stiche: no «0 Schuss» row is left behind
+    /// (Raven 2026-11-28, build 1228).
+    func testSwipingAJournalRowDeletesTheAnlass() {
+        let row = app.staticTexts["Feldschiessen"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.swipeLeft()
+        let delete = app.buttons["Löschen"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "No «Löschen» after the swipe")
+        delete.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: row)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(app.state, .runningForeground, "The app crashed")
+    }
+
     /// Opens the first Stich of the Anlass screen and deletes it from its toolbar menu.
     private func deleteFirstStich() {
         app.cells.containing(.staticText, identifier: "Stgw 90").firstMatch.tap()

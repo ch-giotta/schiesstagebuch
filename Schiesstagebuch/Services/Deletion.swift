@@ -22,7 +22,8 @@ enum Deletion {
     }
 
     /// Deletes entries and recalculates the shot-based reminders of the weapons they belonged to.
-    /// Their event stays, even without a Stich left (Raven 2026-11-09): it is deleted on its own.
+    /// Their event stays, even without a Stich left (Raven 2026-11-09): on its page the next Stich is added,
+    /// and «Löschen» there deletes it. A swipe in the journal is `deleteJournalRow`.
     static func delete(_ entries: [Entry], in context: ModelContext) throws {
         let weapons = Set(entries.compactMap(\.weapon))
         entries.forEach(context.delete)
@@ -39,5 +40,18 @@ enum Deletion {
 
     static func delete(_ entry: Entry, in context: ModelContext) throws {
         try delete([entry], in: context)
+    }
+
+    /// Whether `shown` are all the Stiche `event` has: its journal row is the whole event. An event without
+    /// a Stich is one too. False while a filter or the search hides some of them.
+    static func isWholeEvent(_ shown: [Entry], of event: ShootingEvent) -> Bool {
+        Set(shown.map(\.persistentModelID)).isSuperset(of: (event.entries ?? []).map(\.persistentModelID))
+    }
+
+    /// A swipe on a journal row. The row is the event, so the event goes with its Stiche: the swipe left
+    /// «Test · 0 Schuss» behind, to be swiped a second time (Raven 2026-11-28, build 1228). Stiche a filter
+    /// or the search hides are not deleted unseen; then only the ones shown go and the event stays.
+    static func deleteJournalRow(event: ShootingEvent?, shown: [Entry], in context: ModelContext) throws {
+        if let event, isWholeEvent(shown, of: event) { try delete(event, in: context) } else { try delete(shown, in: context) }
     }
 }
