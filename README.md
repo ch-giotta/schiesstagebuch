@@ -153,9 +153,9 @@ the clone is what Tuist documents and XcodeGen projects do.
 
 To set it up, once, by hand:
 
-1. `xcodegen generate`, open the project, Integrate › Create Workflow, product
-   Schiesstagebuch. Grant Xcode Cloud access to the ch-giotta organisation on GitHub when
-   Xcode asks (organisation owner).
+1. `xcodegen generate`, open the project and, in the Report navigator, click the Cloud button
+   and Get Started; product Schiesstagebuch. Grant Xcode Cloud access to the ch-giotta
+   organisation on GitHub when Xcode asks (organisation owner).
 2. Workflow: start condition Branch Changes, `main`, with Auto-cancel Builds on (several
    merges, one upload; add a Files and Folders condition to skip changes outside
    `Schiesstagebuch/` and `project.yml`); one Archive action, scheme Schiesstagebuch, iOS,
