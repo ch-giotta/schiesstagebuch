@@ -11,7 +11,8 @@ says how a single shot is scored, in one of two ways:
 These are the templates of Settings › Scheiben in the app, where users also register their
 own targets: a range target keeps the decimal keypad and flags values outside it, a list
 target shows only its values as buttons and moves on to the next shot after each tap. Ring diameters, the inner ten and the black are optional and only describe
-the face. Each file names its source.
+the face. Each file names its source. `also_called` lists other names shooters search for (a discipline,
+a federation's own name for the target); the app's search finds the target by them, the lists do not show them.
 
 The app draws a small icon of each face (Raven 2026-11-17): the rings and the black on a white
 card. Targets that are not just rings add `[[shapes]]`, drawn under the rings in file order, in mm
@@ -131,6 +132,9 @@ def problems(target):
         found.append(f"{name}: the first shape must be the card, a filled rect")
     if target.get("face") == target["id"]:
         found.append(f"{name}: face names the target itself")
+    also = target.get("also_called")
+    if also is not None and (not isinstance(also, list) or not also or not all(isinstance(a, str) and a.strip() for a in also)):
+        found.append(f"{name}: also_called must be a list of names")
     if not target["source"].get("title") or not target["source"].get("url"):
         found.append(f"{name}: source needs a title and url")
     return found
@@ -165,7 +169,8 @@ def app_json(targets):
             "distances": t["distances_m"],
             "scoring": {"values": s["values"]} if "values" in s else {"min": s["min"], "max": s["max"]},
         }
-        for key, app_key in (("ring_diameters_mm", "ringDiameters"), ("inner_ten_mm", "innerTen"), ("black_mm", "black")):
+        for key, app_key in (("ring_diameters_mm", "ringDiameters"), ("inner_ten_mm", "innerTen"), ("black_mm", "black"),
+                             ("also_called", "alsoCalled")):
             if key in t:
                 entry[app_key] = t[key]
         drawn = face(t, by_id)

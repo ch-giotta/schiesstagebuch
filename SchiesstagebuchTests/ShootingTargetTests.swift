@@ -190,6 +190,17 @@ final class ShootingTargetTests: ModelTestCase {
         XCTAssertTrue(names("nichtvorhanden").isEmpty)
     }
 
+    /// Tester 2026-11-28: «A50 Freipistole is missing (FP50?)». The 50 m free pistol is shot on the ISSF
+    /// precision pistol target, which the search now finds under the names Swiss shooters use.
+    func testTemplateSearchFindsATargetByItsOtherNames() {
+        let names = { (query: String) in TargetCatalog.grouped(matching: query).flatMap { $0.items.map(\.id) } }
+        for query in ["Freipistole", "freie pistole", "FP50", "fp 50", "A50", "PP10", "Freipistole 50 m"] {
+            XCTAssertEqual(names(query), ["issf-precision-pistol"], query)
+        }
+        XCTAssertFalse(names("Freipistole 300").contains("issf-precision-pistol"), "the distance still has to fit")
+        XCTAssertTrue(names("P10").contains("ch-50m-p10"), "a short name is found as before")
+    }
+
     func testOtherCountriesFollowSwissAndISSF() {
         let groups = TargetCatalog.grouped().map(\.group)
         XCTAssertEqual(Array(groups.prefix(2)), TargetCatalog.mainGroups)

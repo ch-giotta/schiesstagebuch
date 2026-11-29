@@ -186,6 +186,20 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(bare["scoring"], {"min": 0, "max": 100})
         self.assertNotIn("ringDiameters", bare)
         self.assertNotIn("black", bare)
+        self.assertNotIn("alsoCalled", bare)
+
+    def test_other_names_are_a_list_of_names_and_reach_the_app(self):
+        self.assertEqual(targets.app_json([target(also_called=["Freipistole", "FP50"])])[0]["alsoCalled"], ["Freipistole", "FP50"])
+        for bad in ("Freipistole", [], ["", "FP50"], [50]):
+            self.assertIn("also_called", targets.problems(target(also_called=bad))[0], bad)
+
+    def test_the_swiss_free_pistol_is_found_on_the_issf_precision_target(self):
+        """Tester 2026-11-28: «A50 Freipistole is missing (FP50?)». It is shot on the ISSF 25/50 m precision target."""
+        by_id = {t["id"]: t for t in targets.load()}
+        names = by_id["issf-precision-pistol"]["also_called"]
+        for name in ("Freipistole", "FP50", "A50", "PP10"):
+            self.assertIn(name, names)
+        self.assertIn(50, by_id["issf-precision-pistol"]["distances_m"])
 
 
 
