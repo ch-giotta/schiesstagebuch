@@ -63,14 +63,14 @@ struct MaintenanceStatus {
         var parts: [String] = []
         if let lastDate { parts.append(String(localized: "zuletzt \(lastDate.formatted(date: .abbreviated, time: .omitted))")) }
         else { parts.append("noch nie erfasst".loc) }
-        parts.append(String(localized: "\(shotsSince.formatted()) Schuss seither"))
+        parts.append(String(localized: "\(shotsSince) Schuss seither"))
         return parts.joined(separator: " · ")
     }
 
     var dueText: String? {
         guard hasReminder else { return nil }
         var parts: [String] = []
-        if let r = shotsRemaining { parts.append(r > 0 ? String(localized: "in \(r.formatted()) Schuss") : String(localized: "\((-r).formatted()) Schuss überfällig")) }
+        if let r = shotsRemaining { parts.append(r > 0 ? String(localized: "in \(r) Schuss") : String(localized: "\(-r) Schuss überfällig")) }
         if let d = dueDate { parts.append(d > .now ? String(localized: "bis \(d.formatted(date: .abbreviated, time: .omitted))") : String(localized: "seit \(d.formatted(date: .abbreviated, time: .omitted)) fällig")) }
         // Days need a start: with nothing recorded yet there is none, and the firearm showed a green badge
         // for good without saying why no day reminder came (review 2026-11-27).

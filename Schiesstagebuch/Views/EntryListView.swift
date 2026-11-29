@@ -136,7 +136,7 @@ struct EntryListView: View {
                     HStack {
                         Text(section.month, format: .dateTime.month(.wide).year())
                         Spacer()
-                        Text("\(section.items.reduce(0) { $0 + $1.totalShots }.formatted()) Schuss")
+                        Text("\(section.items.reduce(0) { $0 + $1.totalShots }) Schuss")
                     }
                 }
             }

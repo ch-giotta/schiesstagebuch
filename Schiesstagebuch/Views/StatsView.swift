@@ -65,7 +65,7 @@ struct StatsLinkRow: View {
             }
             if archived { Image(systemName: "archivebox").foregroundStyle(.secondary).imageScale(.small).accessibilityLabel(Text("Archiviert")) }
             Spacer()
-            Text("\(shots.formatted()) Schuss").monospacedDigit().foregroundStyle(.secondary)
+            Text("\(shots) Schuss").monospacedDigit().foregroundStyle(.secondary)
         }
     }
 }

@@ -11,4 +11,8 @@ ONE = {
                                          "%lld voce ripristinata."),
     "%lld Stiche": ("%lld Stich", "%lld match", "%lld cible", "%lld programma"),
     "%lld Schuss": ("%lld Schuss", "%lld shot", "%lld coup", "%lld colpo"),
+    # The reminder lines of a firearm; German «Schuss» is the same for one and for many.
+    "%lld Schuss seither": ("%lld Schuss seither", "%lld shot since", "%lld coup depuis", "%lld colpo da allora"),
+    "%lld Schuss überfällig": ("%lld Schuss überfällig", "%lld shot overdue", "%lld coup de retard", "%lld colpo in ritardo"),
+    "in %lld Schuss": ("in %lld Schuss", "in %lld shot", "dans %lld coup", "tra %lld colpo"),
 }
