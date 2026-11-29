@@ -50,11 +50,13 @@ extension WeatherReading {
                                        precipitation: 0, humidity: 0.62, pressure: 1018.4)
 
     /// Values for the fields this data can tell; the wind direction needs the range's shooting direction.
-    /// How it felt and the light at the stand stay for the shooter. Air temperature, humidity and
+    /// How it felt and the light at the stand stay for the shooter, but for the diffusely lit target of an
+    /// overcast day. Air temperature, humidity and
     /// pressure are measured values without an input (see `WeatherField.measured`).
     func conditions(facing bearing: Double?) -> WeatherConditions {
         var c = WeatherConditions()
         c.set("sky", sky.map(WeatherValue.option))
+        if isDaylight { c.fillTargetLight() } // at night the target is lit by a lamp, whatever the sky
         c.set("visibility", .option(visibility < 1_000 ? "fog" : visibility < 5_000 ? "light_haze" : "clear"))
         // Beaufort 0–1, 2–3, 4–5, 6–7, 8 and more.
         let strength = [(6.0, "calm"), (20, "light"), (39, "moderate"), (62, "strong")].first { windSpeed < $0.0 }?.1 ?? "stormy"

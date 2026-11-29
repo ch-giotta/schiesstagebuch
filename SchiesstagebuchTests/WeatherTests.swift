@@ -30,13 +30,37 @@ final class WeatherTests: ModelTestCase {
         XCTAssertEqual(keys("glare"), ["0", "1", "2"])
         XCTAssertEqual(keys("precipitation"), ["none", "drizzle", "light_rain", "rain", "heavy_rain", "showers", "snow", "sleet", "hail"])
         XCTAssertEqual(keys("visibility"), ["clear", "light_haze", "fog", "mirage"], "mirage added 2026-11-09")
-        XCTAssertEqual(keys("target_light"), ["sun", "shade", "partial_shade"], "«Sonne direkt in den Stand» dropped 2026-11-09")
+        XCTAssertEqual(keys("target_light"), ["sun", "shade", "partial_shade", "diffuse"],
+                       "«Sonne direkt in den Stand» dropped 2026-11-09, diffuse light added 2026-11-29")
         XCTAssertEqual(WeatherField.field("light")?.option("constant")?.icon, "arrow.right", "same icon as steady wind")
         XCTAssertEqual(keys("wind_character"), ["steady", "variable", "gusty"])
         // Clockwise from the targets, 45° apart, as Apple Weather's wind is mapped onto them.
         XCTAssertEqual(keys("wind_direction"), ["front", "front_right", "right", "back_right", "back", "back_left", "left", "front_left"])
         for field in WeatherField.all {
             XCTAssertEqual(Set(field.options.map(\.key)).count, field.options.count, "unique options in \(field.key)")
+        }
+    }
+
+    /// An overcast sky preselects the diffusely lit target; what the shooter picked stays.
+    func testOvercastSkyFillsAnEmptyTargetLight() throws {
+        var c = WeatherConditions()
+        c.set("sky", .option("overcast"))
+        c.fillTargetLight()
+        XCTAssertEqual(c.option("target_light"), "diffuse")
+        XCTAssertEqual(c.display(try XCTUnwrap(WeatherField.field("target_light")))?.text, "diffuses Licht".loc)
+
+        c.set("target_light", .option("shade"))
+        c.fillTargetLight()
+        XCTAssertEqual(c.option("target_light"), "shade", "already set")
+
+        var sunny = WeatherConditions()
+        sunny.set("sky", .option("sunny"))
+        sunny.fillTargetLight()
+        XCTAssertNil(sunny["target_light"], "only under an overcast sky")
+
+        for lang in ["en", "fr", "it"] {
+            let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"))))
+            XCTAssertNotEqual(bundle.localizedString(forKey: "diffuses Licht", value: "<missing>", table: nil), "<missing>", lang)
         }
     }
 

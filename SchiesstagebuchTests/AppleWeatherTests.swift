@@ -118,6 +118,25 @@ final class AppleWeatherTests: XCTestCase {
         XCTAssertEqual(sight(8_000), "clear")
     }
 
+    /// An overcast day brings the diffusely lit target with it; like every fetched value it gives way to
+    /// the shooter's own and follows the next fetch.
+    func testOvercastDayFillsTheTargetLight() {
+        let overcast = reading { $0.cloudCover = 0.9 }.conditions(facing: nil)
+        XCTAssertEqual(overcast.option("target_light"), "diffuse")
+        XCTAssertNil(reading { $0.cloudCover = 0.9; $0.isDaylight = false }.conditions(facing: nil)["target_light"], "a lamp lights the target at night")
+
+        var picked = WeatherConditions()
+        picked.set("target_light", .option("shade"))
+        picked.fill(from: overcast, after: nil)
+        XCTAssertEqual(picked.option("target_light"), "shade", "the shooter's value stays")
+
+        var filled = WeatherConditions()
+        filled.fill(from: overcast, after: nil)
+        XCTAssertEqual(filled.option("target_light"), "diffuse")
+        filled.fill(from: reading().conditions(facing: nil), after: overcast)
+        XCTAssertNil(filled["target_light"], "the sunny hour takes the fetched value back")
+    }
+
     // MARK: Filling a record
 
     func testFirstFetchOnlyFillsEmptyFields() {

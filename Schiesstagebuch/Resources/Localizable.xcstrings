@@ -14504,6 +14504,29 @@
         }
       }
     },
+    "diffuses Licht": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diffuse light"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lumière diffuse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "luce diffusa"
+          }
+        }
+      }
+    },
     "drückend": {
       "extractionState": "manual",
       "localizations": {

@@ -81,6 +81,7 @@ W = {
     "in der Sonne": ("in the sun", "au soleil", "al sole"),
     "im Schatten": ("in the shade", "à l'ombre", "all'ombra"),
     "Teilschatten / Schattenwurf": ("partial shade / shadows", "ombre partielle / ombres portées", "ombra parziale / ombre"),
+    "diffuses Licht": ("diffuse light", "lumière diffuse", "luce diffusa"),
     "leicht": ("slight", "légère", "leggero"),
     "stark": ("strong", "fort", "forte"),
     "klar": ("clear", "claire", "chiara"),
