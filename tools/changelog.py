@@ -7,6 +7,8 @@
     python3 tools/changelog.py what-to-test AuthKey.p8 1042 < Changelog.json
         Puts them into that build's «What to Test» on TestFlight once App Store Connect has
         processed it (ASC_KEY_ID, ASC_ISSUER_ID; waits up to an hour).
+    python3 tools/changelog.py what-to-test-files TestFlight < Changelog.json
+        The same for Xcode Cloud (ci_scripts/), which reads the notes from files and uploads them itself.
 """
 import base64
 import json
@@ -128,6 +130,16 @@ def what_to_test_text(bullets):
     return "\n".join(f"• {b}" for b in bullets)[:4000]  # App Store Connect's limit
 
 
+def write_what_to_test(notes, folder):
+    """Xcode Cloud's way into «What to Test»: WhatToTest.<locale>.txt in the TestFlight folder beside the
+    project, one per language with notes."""
+    os.makedirs(folder, exist_ok=True)
+    for lang, locale in LOCALES.items():
+        if notes.get(lang):
+            with open(os.path.join(folder, f"WhatToTest.{locale}.txt"), "w") as f:
+                f.write(what_to_test_text(notes[lang]))
+
+
 def localization_requests(build_id, existing, notes):
     """The requests that put `notes` into a build's «What to Test»: one per language, changing the
     text App Store Connect already has for it or adding the language. `existing`: the build's
@@ -205,6 +217,8 @@ def main(argv):
         with open(os.path.join(ROOT, "project.yml")) as f:
             bundle_id = re.search(r"PRODUCT_BUNDLE_IDENTIFIER:\s*(\S+)", f.read()).group(1)
         what_to_test(notes, argv[3], argv[2], os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], bundle_id)
+    elif argv[1:2] == ["what-to-test-files"] and len(argv) == 3:
+        write_what_to_test(json.load(sys.stdin)["notes"], argv[2])
     elif argv[1:2] == ["has-notes"] and len(argv) == 3:
         sys.exit(0 if has_notes(argv[2]) else 1)
     elif argv[1:2] == ["build-exists"] and len(argv) == 4:

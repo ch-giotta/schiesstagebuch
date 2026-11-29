@@ -21,7 +21,7 @@ class NeedsMacTests(unittest.TestCase):
         self.assertFalse(needs_mac([
             "README.md", "docs/website.md", ".claude/skills/ponytail/SKILL.md",
             ".github/workflows/website.yml", ".github/pull_request_template.md",
-            "tools/website.py", "tools/test_website.py", ".swiftlint.yml",
+            "tools/website.py", "tools/test_website.py", ".swiftlint.yml", "ci_scripts/ci_post_clone.sh",
         ]))
 
     def test_the_build_workflow_and_tools_it_runs_need_the_mac(self):

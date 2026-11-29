@@ -216,6 +216,15 @@ class WhatToTestTests(unittest.TestCase):
     def test_text_within_the_limit(self):
         self.assertEqual(len(changelog.what_to_test_text(["x" * 5000])), 4000)
 
+    def test_files_for_xcode_cloud(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = os.path.join(tmp, "TestFlight")
+            changelog.write_what_to_test({**NOTES, "it": []}, folder)
+            self.assertEqual(sorted(os.listdir(folder)), ["WhatToTest.de-DE.txt", "WhatToTest.en-US.txt", "WhatToTest.fr-FR.txt"])
+            with open(os.path.join(folder, "WhatToTest.de-DE.txt")) as f:
+                self.assertEqual(f.read(), "• Neu: A\n• Neu: B")
+            changelog.write_what_to_test({}, folder)  # no notes: nothing written, nothing fails
+
 
 class WorkflowTests(unittest.TestCase):
     @classmethod
@@ -251,6 +260,38 @@ class WorkflowTests(unittest.TestCase):
         # Development builds carry the file CI overwrites, without notes.
         with open(os.path.join(ROOT, "Schiesstagebuch", "Resources", "Changelog.json")) as f:
             self.assertEqual(json.load(f), {"notes": {}})
+
+
+class XcodeCloudTests(unittest.TestCase):
+    """ci_scripts/: what Xcode Cloud runs around its archive (README, Xcode Cloud)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.scripts = {}
+        for name in ("ci_post_clone.sh", "ci_post_xcodebuild.sh"):
+            path = os.path.join(ROOT, "ci_scripts", name)
+            # Not executable, Xcode Cloud runs it with zsh instead of its shebang.
+            assert os.access(path, os.X_OK), f"{name} is not executable"
+            with open(path) as f:
+                cls.scripts[name] = f.read()
+            assert cls.scripts[name].startswith("#!/bin/bash\n"), name
+            subprocess.run(["bash", "-n", path], check=True)
+
+    def test_project_is_generated_with_the_build_number(self):
+        clone = self.scripts["ci_post_clone.sh"]
+        # The line the script rewrites must still be in project.yml.
+        with open(os.path.join(ROOT, "project.yml")) as f:
+            self.assertEqual(f.read().count('CURRENT_PROJECT_VERSION: "1"'), 1)
+        self.assertLess(clone.index("CI_BUILD_NUMBER"), clone.index("xcodegen generate"))
+        self.assertLess(clone.index("xcodegen generate"), clone.index("tools/changelog.py notes Schiesstagebuch/Resources/Changelog.json"))
+        # A build without notes still goes out.
+        self.assertIn("notes || echo", clone)
+
+    def test_entitlements_are_checked_before_the_notes_and_the_tag(self):
+        post = self.scripts["ci_post_xcodebuild.sh"]
+        check = post.index("tools/testflight.py check-entitlements")
+        self.assertLess(check, post.index("tools/changelog.py what-to-test-files TestFlight"))
+        self.assertLess(check, post.index("refs/tags/testflight/$CI_BUILD_NUMBER"))
 
 
 if __name__ == "__main__":

@@ -14,7 +14,8 @@ import fnmatch
 import sys
 
 # fnmatch's * also matches /, so "tools/*" covers the whole folder.
-NO_MAC = ["*.md", ".claude/*", ".github/*", "tools/*", ".gitignore", ".swiftlint.yml"]
+# ci_scripts: Xcode Cloud's scripts, which only Xcode Cloud runs.
+NO_MAC = ["*.md", ".claude/*", ".github/*", "ci_scripts/*", "tools/*", ".gitignore", ".swiftlint.yml"]
 # Exceptions: the Mac job itself, and the tools it runs on the built app and for its PR screens.
 NEEDS_MAC = [".github/workflows/build.yml", "tools/check_orientations.py", "tools/pr_screens.py",
              "tools/ipad_screens.py", "tools/publish_pr_screens.sh", "tools/test_summary.py"]

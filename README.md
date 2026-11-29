@@ -140,6 +140,37 @@ Admin role (Users and Access, Integrations, Team Keys): `ASC_KEY_ID` (Key ID),
 `ASC_ISSUER_ID` (Issuer ID) and `ASC_KEY_P8` (the whole content of the downloaded
 `AuthKey_….p8`). Without them the workflow skips the upload. Forks don't get the secrets.
 
+### Xcode Cloud
+
+The repository is also ready for Xcode Cloud to do the uploads (for when the repo is private
+and GitHub's Mac runner is gone); pull requests stay on GitHub Actions. The Xcode project stays
+generated: `ci_scripts/ci_post_clone.sh` installs XcodeGen and generates it with Xcode Cloud's
+build number, and writes the release notes into the bundle. `ci_scripts/ci_post_xcodebuild.sh`
+checks the signed app's entitlements, writes the notes to `TestFlight/WhatToTest.<locale>.txt`,
+from where Xcode Cloud puts them into «What to Test», and tags the commit `testflight/<build>`.
+Apple only promises Xcode Cloud for a project that is in the repository; generating it after
+the clone is what Tuist documents and XcodeGen projects do.
+
+To set it up, once, by hand:
+
+1. `xcodegen generate`, open the project, Integrate › Create Workflow, product
+   Schiesstagebuch. Grant Xcode Cloud access to the ch-giotta organisation on GitHub when
+   Xcode asks (organisation owner).
+2. Workflow: start condition Branch Changes, `main`, with Auto-cancel Builds on (several
+   merges, one upload; add a Files and Folders condition to skip changes outside
+   `Schiesstagebuch/` and `project.yml`); one Archive action, scheme Schiesstagebuch, iOS,
+   «TestFlight and App Store»; post-action TestFlight Internal Testing with the testers'
+   group (external testers: the external post-action, and Clean in the environment).
+3. Environment variables of the workflow, both secret: `ANTHROPIC_API_KEY` (release notes) and
+   `GITHUB_TAG_TOKEN`, a fine-grained GitHub token for this repository with Contents: Read and
+   write (the tag; without it every build's notes repeat the earlier ones).
+4. App Store Connect › Xcode Cloud › Settings › Build Number: set the next build number above
+   the newest TestFlight build, with room for the uploads GitHub still makes.
+5. Under Actions › TestFlight › ⋯ choose «Disable workflow», or both upload every merge.
+
+Xcode Cloud does not wait for the **Build** workflow: it uploads what is merged. Every push to
+`main` is a build of several minutes; 25 hours a month are included in the developer programme.
+
 ## iPad screens
 
 The **iPad screens** workflow (Actions › iPad screens › Run workflow) starts the app on an
