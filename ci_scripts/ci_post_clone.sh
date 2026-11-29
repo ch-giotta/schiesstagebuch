@@ -26,5 +26,5 @@ notes() {
     "$venv/bin/python" tools/changelog.py notes Schiesstagebuch/Resources/Changelog.json
 }
 if [ "${CI_XCODEBUILD_ACTION:-}" = archive ] && [ -n "${ANTHROPIC_API_KEY:-}" ]; then
-  notes || echo "warning: release notes skipped: tools/changelog.py failed."
+  notes || echo "warning: release notes skipped: the history, anthropic or tools/changelog.py failed."
 fi

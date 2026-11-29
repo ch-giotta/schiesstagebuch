@@ -15,7 +15,7 @@ if [ -z "$ipa" ]; then
   exit 1
 fi
 unzip -q "$ipa" -d "$work"
-codesign -d --entitlements :- "$work"/Payload/*.app > "$work/entitlements.plist"
+codesign -d --entitlements - --xml "$work"/Payload/*.app > "$work/entitlements.plist"
 python3 tools/testflight.py check-entitlements "$work/entitlements.plist" Schiesstagebuch/Schiesstagebuch.entitlements
 
 # Xcode Cloud reads «What to Test» from TestFlight/WhatToTest.<locale>.txt beside the project.
