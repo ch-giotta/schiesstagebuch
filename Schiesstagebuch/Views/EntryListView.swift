@@ -127,10 +127,10 @@ struct EntryListView: View {
                         }
                     }
                     .onDelete { offsets in
-                        // Only the Stiche shown: a filter may hide others of the same event.
-                        let items = offsets.map { section.items[$0] }
-                        try? Deletion.delete(items.flatMap(\.entries), in: context)
-                        for event in items.filter(\.entries.isEmpty).compactMap(\.event) { try? Deletion.delete(event, in: context) }
+                        // The event with its Stiche; only the Stiche shown while a filter hides others of the event.
+                        for item in offsets.map({ section.items[$0] }) {
+                            try? Deletion.deleteJournalRow(event: item.event, shown: item.entries, in: context)
+                        }
                     }
                 } header: {
                     HStack {
