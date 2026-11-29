@@ -70,7 +70,7 @@ struct WeaponRow: View {
                         .accessibilityLabel("Pflege fällig")
                 }
                 Spacer()
-                Text("\((weapon.entries ?? []).totalShots.formatted()) Schuss")
+                Text("\((weapon.entries ?? []).totalShots) Schuss")
                     .monospacedDigit().foregroundStyle(.secondary)
             }
             if !weapon.caliberSummary.isEmpty {

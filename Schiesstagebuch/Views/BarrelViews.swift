@@ -56,7 +56,7 @@ struct BarrelRow: View {
                     }
                     if showsDefault && barrel.isDefault { Text("Standard").font(.caption).foregroundStyle(.secondary) }
                     Spacer()
-                    Text("\(barrel.totalShots.formatted()) Schuss").monospacedDigit().foregroundStyle(.secondary)
+                    Text("\(barrel.totalShots) Schuss").monospacedDigit().foregroundStyle(.secondary)
                 }
                 if !barrel.name.isEmpty, !barrel.caliberSummary.isEmpty {
                     Text(barrel.caliberSummary).font(.subheadline).foregroundStyle(.secondary)

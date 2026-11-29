@@ -3,9 +3,8 @@ Values: (English, French, Italian). Use %1$@ / %2$@ when word order changes.
 """
 
 T = {
-    "%@ Schuss": ("%@ shots", "%@ coups", "%@ colpi"),
-    "%@ Schuss seither": ("%@ shots since", "%@ coups depuis", "%@ colpi da allora"),
-    "%@ Schuss überfällig": ("%@ shots overdue", "%@ coups de retard", "%@ colpi in ritardo"),
+    "%lld Schuss seither": ("%lld shots since", "%lld coups depuis", "%lld colpi da allora"),
+    "%lld Schuss überfällig": ("%lld shots overdue", "%lld coups de retard", "%lld colpi in ritardo"),
     "%@ erfassen": ("Log %@", "Enregistrer : %@", "Registra: %@"),
     "%@ fällig: %@": ("%1$@ due: %2$@", "%1$@ à faire : %2$@", "%1$@ da fare: %2$@"),
     "Nach Standort gewählt · %@": ("Picked by location · %@", "Choisi selon la position · %@", "Scelto in base alla posizione · %@"),
@@ -368,7 +367,7 @@ T = {
     "Zeitraum": ("Period", "Période", "Periodo"),
     "Zuletzt": ("Last", "Dernière", "Ultima"),
     "bis %@": ("by %@", "d'ici le %@", "entro il %@"),
-    "in %@ Schuss": ("in %@ shots", "dans %@ coups", "tra %@ colpi"),
+    "in %lld Schuss": ("in %lld shots", "dans %lld coups", "tra %lld colpi"),
     "noch nie erfasst": ("never logged", "jamais saisi", "mai registrato"),
     "oder": ("or", "ou", "o"),
     "seit %@ fällig": ("due since %@", "à faire depuis le %@", "da fare dal %@"),
