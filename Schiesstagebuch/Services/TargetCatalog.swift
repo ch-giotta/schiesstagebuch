@@ -21,6 +21,8 @@ enum TargetCatalog {
         let distances: [Int]
         let scoring: Scoring
         let source: String
+        /// Other names shooters search for, e.g. «Freipistole» for the ISSF precision pistol target; nil for none.
+        var alsoCalled: [String]?
         /// What its icon shows; nil for none.
         let face: TargetFace?
 
@@ -64,13 +66,15 @@ enum TargetCatalog {
             .map { (group: $0.key, items: $0.value.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) }
     }
 
-    /// Template search: every word of `query` is in the name, the short name or the group (in German or the
-    /// app's language, e.g. «Norwegen» or «Norway»), or names one of its distances ("300", "300m", "300 m").
+    /// Template search: every word of `query` is in the name, the short name, one of its other names or the
+    /// group (in German or the app's language, e.g. «Norwegen» or «Norway»), or names one of its distances
+    /// ("300", "300m", "300 m").
     static func matches(_ item: Item, _ query: String) -> Bool {
         RangeSearch.words(query).allSatisfy { word in
             if let d = RangeSearch.distance(in: word), item.distances.contains(d) { return true }
             return item.name.localizedStandardContains(word) || item.shortName.localizedStandardContains(word)
                 || item.group.localizedStandardContains(word) || item.group.loc.localizedStandardContains(word)
+                || (item.alsoCalled ?? []).contains { $0.localizedStandardContains(word) }
         }
     }
 

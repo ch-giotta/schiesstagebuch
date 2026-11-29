@@ -2,6 +2,9 @@
 id = "issf-precision-pistol"
 name = "ISSF Präzisionspistole 25/50 m"
 short_name = "ISSF Präzision"
+# What Swiss shooters look for (tester 2026-11-28: «A50 Freipistole is missing (FP50?)»): the 50 m free pistol
+# («Freipistole», Programm A, «Maîtrise AP50») is shot on this target, the SSV's «Pistolenscheibe 50 m (PP10, 50 cm)».
+also_called = ["Freipistole", "Freie Pistole", "FP50", "A50", "AP50", "PP10", "Programm A"]
 group = "ISSF"
 distances_m = [25, 50]
 # Outer diameter of each scoring ring from the centre outwards, in mm.

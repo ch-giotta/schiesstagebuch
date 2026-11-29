@@ -421,6 +421,19 @@ final class PRScreensTests: XCTestCase {
         if open(app.buttons["Löschen"].firstMatch) { snap("21f-Scheibe-loeschen") }
     }
 
+    /// The templates searched by another name of a target: «Freipistole» finds the ISSF precision pistol target,
+    /// which the 50 m free pistol is shot on (tester 2026-11-28).
+    func testTargetTemplateSearchByAnotherName() {
+        tab("Einstellungen")
+        guard open(app.staticTexts["Scheiben"].firstMatch), open(app.buttons["Hinzufügen"].firstMatch),
+              open(app.buttons["Aus Vorlage hinzufügen"].firstMatch) else { return }
+        let field = app.searchFields.firstMatch
+        guard field.waitForExistence(timeout: 5) else { return XCTFail("No search field in the templates") }
+        field.tap()
+        field.typeText("Freipistole\n") // Return: no keyboard in the screen
+        snap("21b6-Scheiben-Vorlagen-Suche-Freipistole")
+    }
+
     /// Einstellungen › Scheiben with the sample targets and the templates; then a new Stich of the Obligatorisch,
     /// which takes the A5 of the Stich before it: its Einzelschüsse are the values 5 to 0 as buttons.
     func testTargets() {
