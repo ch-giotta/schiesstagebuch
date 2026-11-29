@@ -87,6 +87,7 @@ extension WeatherField {
             o("sun", "in der Sonne", "sun.max"),
             o("shade", "im Schatten", "tree"),
             o("partial_shade", "Teilschatten / Schattenwurf", "circle.lefthalf.filled"),
+            o("diffuse", "diffuses Licht", "cloud"), // overcast, no shadow anywhere (tester 2026-11-29)
             // «Sonne direkt in den Stand» was dropped (Raven 2026-11-09): it is about the shooter, see sun_direction.
         ])),
         .init(key: "glare", label: "Blendung", icon: "eye", kind: .select([
@@ -242,6 +243,12 @@ struct WeatherConditions: Codable, Hashable {
         var c = WeatherConditions()
         for (key, value) in values where WeatherField.field(key)?.isShown(with: self) == true { c.set(key, value) }
         return c
+    }
+
+    /// Under an overcast sky the target is lit diffusely (Raven 2026-11-29): filled in while the field is
+    /// empty. Called when the sky is set, not when stored, so a target light the shooter cleared stays empty.
+    mutating func fillTargetLight() {
+        if option("sky") == "overcast", values["target_light"] == nil { set("target_light", .option("diffuse")) }
     }
 
     /// Sets the sun to the one worked out for the range and time while the field is empty or still shows

@@ -200,8 +200,12 @@ struct WeatherFieldRow: View {
     var body: some View {
         switch field.kind {
         case .select(let options):
-            Picker(selection: Binding(get: { conditions.option(field.key) ?? "" },
-                                      set: { conditions.set(field.key, $0.isEmpty ? nil : .option($0)) })) {
+            Picker(selection: Binding(get: { conditions.option(field.key) ?? "" }, set: { key in
+                var new = conditions
+                new.set(field.key, key.isEmpty ? nil : .option(key))
+                if field.key == "sky" { new.fillTargetLight() }
+                conditions = new
+            })) {
                 Text("–").tag("")
                 ForEach(options, id: \.key) { o in
                     Label(o.label.loc, systemImage: o.icon).tag(o.key)

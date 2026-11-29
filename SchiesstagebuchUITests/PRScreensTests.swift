@@ -277,6 +277,11 @@ final class PRScreensTests: XCTestCase {
         openMenu(strength, showing: "windstill")
         snap("16b-Windstaerke-ohne-Apple-Wetter")
         if pick("windstill") { snap("16c-Windstill-ohne-Apple-Wetter") } else { closeMenu() }
+        // An overcast sky preselects the diffusely lit target (tester 2026-11-29).
+        let sky = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Himmel")).firstMatch
+        reveal(sky, up: false)
+        guard sky.exists && sky.isHittable, openMenu(sky, showing: "bedeckt") else { return }
+        if pick("bedeckt") { topStop(sky, "16d-Bedeckt-Scheibe-diffuses-Licht") } else { closeMenu() }
     }
 
     /// The sport shooter fields of a new Stich: filters, iris, ring, diopter and bipod, with the footer.
