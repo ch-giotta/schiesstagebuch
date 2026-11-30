@@ -439,6 +439,18 @@ final class PRScreensTests: XCTestCase {
         snap("21b6-Scheiben-Vorlagen-Suche-Freipistole")
     }
 
+    /// «PP50» finds the Pistolenscheibe PP50, the precision pistol face in fifty rating (TestFlight 75).
+    func testTargetTemplateSearchPP50() {
+        tab("Einstellungen")
+        guard open(app.staticTexts["Scheiben"].firstMatch), open(app.buttons["Hinzufügen"].firstMatch),
+              open(app.buttons["Aus Vorlage hinzufügen"].firstMatch) else { return }
+        let field = app.searchFields.firstMatch
+        guard field.waitForExistence(timeout: 5) else { return XCTFail("No search field in the templates") }
+        field.tap()
+        field.typeText("PP50\n") // Return: no keyboard in the screen
+        snap("21b7-Scheiben-Vorlagen-Suche-PP50")
+    }
+
     /// Einstellungen › Scheiben with the sample targets and the templates; then a new Stich of the Obligatorisch,
     /// which takes the A5 of the Stich before it: its Einzelschüsse are the values 5 to 0 as buttons.
     func testTargets() {
