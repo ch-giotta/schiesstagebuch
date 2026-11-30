@@ -1,0 +1,21 @@
+# Präzisionspistole in Fünfzigerwertung: the ISSF precision pistol face (Ø 500 mm) read in 50 steps of 5 mm.
+# SIUS scores the PP2550 face with PP10, FPP10, PP50 and KKA100 (SiusData Target.ini, target 63, Swiss
+# range modes); tester 2026-11-30: «the 50 ring target is missing», Raven: the 50 m precision pistol target
+# divided into 50 rings.
+id = "ch-50m-pp50"
+name = "Pistolenscheibe PP50 50 m"
+short_name = "PP50"
+also_called = ["Fünfzigerwertung", "50er-Wertung", "Präzisionspistole", "PP2550"]
+group = "Schweiz"
+distances_m = [50]
+# Same face as the ISSF precision pistol target.
+face = "issf-precision-pistol"
+
+[scoring]
+# Fifty rating: a shot scores 0 to 50 by its distance from the centre.
+min = 0
+max = 50
+
+[source]
+title = "SIUS SiusData 2.0.7.6, Scheibendefinitionen (Target.ini), PP2550 mit Wertung PP50"
+url = "https://www.sius.com"
