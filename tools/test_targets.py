@@ -105,6 +105,9 @@ class RepoTargetTests(unittest.TestCase):
         self.assertEqual(self.targets["ch-50m-p4"]["ring_diameters_mm"], [200, 300, 600, 1000])
         self.assertEqual(self.targets["ch-50m-p100"]["scoring"], {"min": 0, "max": 100})
         self.assertEqual(self.targets["ch-50m-pistol-b100"]["scoring"], {"min": 0, "max": 100})
+        # SIUS PP50 (tester 2026-11-30): the ISSF precision face in fifty rating, found by «PP50».
+        self.assertEqual(self.targets["ch-50m-pp50"]["scoring"], {"min": 0, "max": 50})
+        self.assertEqual(self.targets["ch-50m-pp50"]["face"], "issf-precision-pistol")
         # Kleinkaliber A: the ISSF 50 m face (SSV TRG Art. 26); A5 joins two rings into one.
         self.assertEqual(self.targets["ch-50m-kka5"]["ring_diameters_mm"], [26.4, 58.4, 90.4, 122.4, 154.4])
         self.assertEqual(self.targets["ch-50m-kka10"]["ring_diameters_mm"], self.targets["issf-50m-rifle"]["ring_diameters_mm"])
