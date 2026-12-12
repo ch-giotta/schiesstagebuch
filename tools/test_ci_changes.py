@@ -43,13 +43,15 @@ class NeedsMacTests(unittest.TestCase):
                                         capture_output=True, text=True, check=True).stdout, "mac=false\nscreens=false\n")
         self.assertEqual(run(f"README.md\n{APP_PATHS[0]}\n"), "mac=true\nscreens=true\n")
         self.assertEqual(run("SchiesstagebuchTests/ModelsTests.swift\n"), "mac=true\nscreens=false\n")
+        # The app icon is not on any screen of the tour, but the Mac build compiles it.
+        self.assertEqual(run("Schiesstagebuch/Resources/AppIcon.icon/icon.json\n"), "mac=true\nscreens=false\n")
 
 
 class NeedsScreensTests(unittest.TestCase):
     def test_gui_changes_get_the_screens(self):
         for path in ["Schiesstagebuch/Views/EntryEditorView.swift", "SchiesstagebuchUITests/PRScreensTests.swift",
                      "Schiesstagebuch/Resources/Localizable.xcstrings", "Schiesstagebuch/Resources/Targets.json",
-                     "Schiesstagebuch/Resources/WeaponIcons.json", "Schiesstagebuch/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json", "tools/pr_screens.py", "tools/ipad_screens.py",
+                     "Schiesstagebuch/Resources/WeaponIcons.json", "Schiesstagebuch/Resources/Assets.xcassets/AppIconPreview.imageset/Contents.json", "tools/pr_screens.py", "tools/ipad_screens.py",
                      "tools/publish_pr_screens.sh", ".github/workflows/build.yml"]:
             with self.subTest(path=path):
                 self.assertTrue(needs_screens(["README.md", path]))
