@@ -14,8 +14,9 @@ Each is icon.json plus one SVG per layer, back to front; the beige or navy backg
 is the bundle's fill, the system draws dark and tinted from it. Open one in Icon
 Composer to fine-tune the glass.
 
-Without --icon it writes flat {AppIcon,AppIconHardcover}{,-Dark,-Tinted}.svg (1024x1024)
-for the previews in the icon picker (AppIcon*Preview.imageset).
+Without --icon it writes flat {AppIcon,AppIconHardcover}{,-Dark,-Tinted}.svg (1024x1024);
+the light ones are the previews in the icon picker (AppIcon*Preview.imageset), dark and
+tinted are kept for reference.
 """
 import json, os, sys
 

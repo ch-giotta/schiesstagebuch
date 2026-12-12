@@ -2,7 +2,6 @@
 
     python3 -m unittest discover -s tools -p 'test_*.py'
 """
-import json
 import os
 import tempfile
 import unittest
@@ -36,6 +35,12 @@ class AppIconBackgroundTests(unittest.TestCase):
 class IconComposerTests(unittest.TestCase):
     LAYERS = (app_icon.open_journal_layers, app_icon.hardcover_layers)
 
+    def test_layer_names(self):
+        for layers in self.LAYERS:
+            names = [n for n, _ in layers(app_icon.PALETTES[""])]
+            self.assertEqual(names, sorted(set(names)))  # unique, numbered back to front
+            self.assertTrue(all(n[0].isdigit() and n[1] == "-" for n in names), names)
+
     def test_layers_make_up_the_flat_icon(self):
         # Same artwork in the same order as the flat icon, only without the background.
         p = app_icon.PALETTES[""]
@@ -66,8 +71,6 @@ class IconComposerTests(unittest.TestCase):
                 for rel in ["icon.json"] + [os.path.join("Assets", f) for f in fresh]:
                     with open(os.path.join(tmp, name, rel)) as a, open(os.path.join(RESOURCES, name, rel)) as b:
                         self.assertEqual(b.read(), a.read(), f"{name}/{rel}: run tools/app_icon.py --icon Schiesstagebuch/Resources")
-                with open(os.path.join(RESOURCES, name, "icon.json")) as f:
-                    json.load(f)
 
 
 if __name__ == "__main__":

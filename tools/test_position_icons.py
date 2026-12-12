@@ -63,10 +63,10 @@ class PositionIconTests(unittest.TestCase):
     def test_sets_of_removed_positions_are_deleted(self):
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, "Position-sitting.imageset"))
-            os.makedirs(os.path.join(tmp, "AppIcon.appiconset"))
+            os.makedirs(os.path.join(tmp, "AppIconPreview.imageset"))
             position_icons.write(tmp)
             self.assertFalse(os.path.exists(os.path.join(tmp, "Position-sitting.imageset")))
-            self.assertTrue(os.path.exists(os.path.join(tmp, "AppIcon.appiconset")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "AppIconPreview.imageset")))
 
     def test_checked_in_sets_are_up_to_date(self):
         assets = os.path.join(ROOT, "Schiesstagebuch", "Resources", "Assets.xcassets")
