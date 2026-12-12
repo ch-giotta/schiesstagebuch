@@ -2,15 +2,22 @@
 """App icons: a shooting journal with the Swiss A5 target.
 
     python3 tools/app_icon.py OUT_DIR
+    python3 tools/app_icon.py --icon Schiesstagebuch/Resources
 
-Writes {AppIcon,AppIconHardcover}{,-Dark,-Tinted}.svg (1024x1024):
 AppIcon is the open journal (default), AppIconHardcover the closed notebook.
 Deliberately no olive green / plain booklet, so it does not look like the
 military Schiessbüchlein.
-Render them to PNG (e.g. with a browser or rsvg-convert) and copy the PNGs into
-Schiesstagebuch/Resources/Assets.xcassets/AppIcon.appiconset/.
+
+--icon writes the Icon Composer bundles {AppIcon,AppIconHardcover}.icon that the app
+uses (Xcode 26: layered Liquid Glass icons; Xcode renders flat ones for iOS 17/18).
+Each is icon.json plus one SVG per layer, back to front; the beige or navy background
+is the bundle's fill, the system draws dark and tinted from it. Open one in Icon
+Composer to fine-tune the glass.
+
+Without --icon it writes flat {AppIcon,AppIconHardcover}{,-Dark,-Tinted}.svg (1024x1024)
+for the previews in the icon picker (AppIcon*Preview.imageset).
 """
-import os, sys
+import json, os, sys
 
 S = 1024
 RED = "#D52B1E"
@@ -47,28 +54,79 @@ def _svg(body, top, bottom):
             f'<rect width="{S}" height="{S}" fill="url(#bg)"/>{body}</svg>')
 
 
-def open_journal(p):
-    b = (f'<path d="M120 270 Q120 240 150 240 H874 Q904 240 904 270 V860 Q904 890 874 890 H560 '
-         f'Q512 890 512 900 Q512 890 464 890 H150 Q120 890 120 860 Z" fill="{p["cover"]}"/>'
-         f'<path d="M512 230 C420 185 270 180 160 210 V830 C270 800 420 805 512 850 Z" fill="{p["face"]}"/>'
-         f'<path d="M512 230 C604 185 754 180 864 210 V830 C754 800 604 805 512 850 Z" fill="{p["face"]}"/>')
-    b += target(688, 515, 150, p["face"], p["ink"], p["hole"])
+def _layer(body):
+    """One layer for an Icon Composer bundle: the artwork without background."""
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S}" viewBox="0 0 {S} {S}">{body}</svg>'
+
+
+def open_journal_layers(p):
+    """Back to front: cover, pages with lines, target."""
+    cover = (f'<path d="M120 270 Q120 240 150 240 H874 Q904 240 904 270 V860 Q904 890 874 890 H560 '
+             f'Q512 890 512 900 Q512 890 464 890 H150 Q120 890 120 860 Z" fill="{p["cover"]}"/>')
+    pages = (f'<path d="M512 230 C420 185 270 180 160 210 V830 C270 800 420 805 512 850 Z" fill="{p["face"]}"/>'
+             f'<path d="M512 230 C604 185 754 180 864 210 V830 C754 800 604 805 512 850 Z" fill="{p["face"]}"/>')
     for i in range(5):
         y = 330 + i * 92
-        b += (f'<path d="M215 {y} C300 {y - 12} 390 {y - 12} 460 {y + 4}" fill="none" '
-              f'stroke="{p["lines"]}" stroke-width="16" stroke-linecap="round"/>')
-    b += '<path d="M512 232 V848" stroke="#00000030" stroke-width="12"/>'
-    return _svg(b, *p["bg_open"])
+        pages += (f'<path d="M215 {y} C300 {y - 12} 390 {y - 12} 460 {y + 4}" fill="none" '
+                  f'stroke="{p["lines"]}" stroke-width="16" stroke-linecap="round"/>')
+    pages += '<path d="M512 232 V848" stroke="#00000030" stroke-width="12"/>'
+    return [("1-cover", cover), ("2-pages", pages), ("3-target", target(688, 515, 150, p["face"], p["ink"], p["hole"]))]
+
+
+def open_journal(p):
+    return _svg("".join(body for _, body in open_journal_layers(p)), *p["bg_open"])
+
+
+def hardcover_layers(p):
+    """Back to front: page block, cover with spine, band and ribbon, target."""
+    pages = f'<rect x="232" y="150" width="590" height="740" rx="44" fill="{p["pages"]}"/>'
+    cover = (f'<rect x="210" y="140" width="590" height="740" rx="44" fill="{p["cover"]}"/>'
+             f'<rect x="210" y="140" width="70" height="740" rx="30" fill="{p["spine"]}"/>'
+             f'<rect x="730" y="140" width="34" height="740" fill="{p["band"]}"/>'
+             f'<path d="M640 870 v110 l-30 -26 l-30 26 v-110 z" fill="{p["ribbon"]}"/>')
+    return [("1-pages", pages), ("2-cover", cover), ("3-target", target(505, 500, 195, p["face"], p["ink"], p["hole"]))]
 
 
 def hardcover(p):
-    b = (f'<rect x="232" y="150" width="590" height="740" rx="44" fill="{p["pages"]}"/>'
-         f'<rect x="210" y="140" width="590" height="740" rx="44" fill="{p["cover"]}"/>'
-         f'<rect x="210" y="140" width="70" height="740" rx="30" fill="{p["spine"]}"/>'
-         f'<path d="M640 870 v110 l-30 -26 l-30 26 v-110 z" fill="{p["ribbon"]}"/>')
-    b += target(505, 500, 195, p["face"], p["ink"], p["hole"])
-    b += f'<rect x="730" y="140" width="34" height="740" fill="{p["band"]}"/>'
-    return _svg(b, *p["bg_hard"])
+    return _svg("".join(body for _, body in hardcover_layers(p)), *p["bg_hard"])
+
+
+def _colour(hex_colour):
+    r, g, b = (int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"srgb:{r:.5f},{g:.5f},{b:.5f},1.00000"
+
+
+def icon_json(layers):
+    """icon.json of an Icon Composer bundle: one group per layer (at most four), beige fill,
+    navy in dark mode. Paper and cover are opaque (no translucency); the target is glass."""
+    groups = []
+    for name, _ in reversed(layers):  # icon.json lists groups front to back
+        groups.append({
+            "layers": [{"image-name": f"{name}.svg", "name": name, "glass": name.endswith("target")}],
+            "name": name,
+            "shadow": {"kind": "neutral", "opacity": 0.5},
+            "translucency": {"enabled": False, "value": 0.5},
+        })
+    return {
+        "fill-specializations": [
+            {"value": {"automatic-gradient": _colour(BEIGE[0])}},
+            {"appearance": "dark", "value": {"automatic-gradient": _colour(NAVY[0])}},
+        ],
+        "groups": groups,
+        "supported-platforms": {"squares": ["iOS"]},
+    }
+
+
+def write_icon(out, name, layers):
+    """Writes OUT/NAME.icon (icon.json and Assets/*.svg)."""
+    assets = os.path.join(out, name + ".icon", "Assets")
+    os.makedirs(assets, exist_ok=True)
+    for layer, body in layers:
+        with open(os.path.join(assets, layer + ".svg"), "w") as f:
+            f.write(_layer(body))
+    with open(os.path.join(out, name + ".icon", "icon.json"), "w") as f:
+        json.dump(icon_json(layers), f, indent=2, sort_keys=True)
+        f.write("\n")
 
 
 PALETTES = {
@@ -85,6 +143,11 @@ PALETTES = {
 }
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--icon"]:
+        out = sys.argv[2] if len(sys.argv) > 2 else "."
+        write_icon(out, "AppIcon", open_journal_layers(PALETTES[""]))
+        write_icon(out, "AppIconHardcover", hardcover_layers(PALETTES[""]))
+        sys.exit()
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
     for suffix, p in PALETTES.items():

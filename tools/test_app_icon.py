@@ -2,9 +2,14 @@
 
     python3 -m unittest discover -s tools -p 'test_*.py'
 """
+import json
+import os
+import tempfile
 import unittest
 
 import app_icon
+
+RESOURCES = os.path.join(os.path.dirname(__file__), "..", "Schiesstagebuch", "Resources")
 
 
 class AppIconBackgroundTests(unittest.TestCase):
@@ -26,6 +31,43 @@ class AppIconBackgroundTests(unittest.TestCase):
                 top, bottom = p["bg_open"] if draw is app_icon.open_journal else p["bg_hard"]
                 self.assertIn(f'stop-color="{top}"', svg)
                 self.assertIn(f'stop-color="{bottom}"', svg)
+
+
+class IconComposerTests(unittest.TestCase):
+    LAYERS = (app_icon.open_journal_layers, app_icon.hardcover_layers)
+
+    def test_layers_make_up_the_flat_icon(self):
+        # Same artwork in the same order as the flat icon, only without the background.
+        p = app_icon.PALETTES[""]
+        for layers, flat in zip(self.LAYERS, (app_icon.open_journal, app_icon.hardcover)):
+            body = "".join(b for _, b in layers(p))
+            self.assertIn(body, flat(p))
+
+    def test_icon_json(self):
+        for layers in self.LAYERS:
+            doc = app_icon.icon_json(layers(app_icon.PALETTES[""]))
+            self.assertLessEqual(len(doc["groups"]), 4)  # Icon Composer's limit
+            names = [layer["image-name"] for g in doc["groups"] for layer in g["layers"]]
+            self.assertEqual(names[0], "3-target.svg")  # groups run front to back
+            fills = {f.get("appearance", "light"): f["value"]["automatic-gradient"] for f in doc["fill-specializations"]}
+            self.assertEqual(fills, {"light": app_icon._colour(app_icon.BEIGE[0]),
+                                     "dark": app_icon._colour(app_icon.NAVY[0])})
+
+    def test_colour(self):
+        self.assertEqual(app_icon._colour("#FF0080"), "srgb:1.00000,0.00000,0.50196,1.00000")
+
+    def test_bundles_in_the_app_are_up_to_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_icon.write_icon(tmp, "AppIcon", app_icon.open_journal_layers(app_icon.PALETTES[""]))
+            app_icon.write_icon(tmp, "AppIconHardcover", app_icon.hardcover_layers(app_icon.PALETTES[""]))
+            for name in ("AppIcon.icon", "AppIconHardcover.icon"):
+                fresh = sorted(os.listdir(os.path.join(tmp, name, "Assets")))
+                self.assertEqual(sorted(os.listdir(os.path.join(RESOURCES, name, "Assets"))), fresh, name)
+                for rel in ["icon.json"] + [os.path.join("Assets", f) for f in fresh]:
+                    with open(os.path.join(tmp, name, rel)) as a, open(os.path.join(RESOURCES, name, rel)) as b:
+                        self.assertEqual(b.read(), a.read(), f"{name}/{rel}: run tools/app_icon.py --icon Schiesstagebuch/Resources")
+                with open(os.path.join(RESOURCES, name, "icon.json")) as f:
+                    json.load(f)
 
 
 if __name__ == "__main__":
