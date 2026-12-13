@@ -16,6 +16,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from cartridges import CATALOGUE, DISPLAY_ALIASES, LOOKALIKES, LOOKALIKE_NAMES, PRIMERS, RIMFIRE, SHOT, LOOSE, BALL, MINIE, PELLET, is_blank, tags  # noqa: E402
 from outline import outline, bullet_profile  # noqa: E402
 from weapon_icons import ICONS  # noqa: E402
+import cartridges  # noqa: E402
+
+# The makers' case numbers ([case_numbers]); empty for a calibre-data from before the table.
+CASE_NUMBERS = getattr(cartridges, "CASE_NUMBERS", {})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Schiesstagebuch", "Resources")
@@ -56,6 +60,10 @@ def build():
                     "kind": s["kind"], "outline": outline(s)}
             if s["name"] in groups:
                 item["dimensionGroup"] = groups[s["name"]]
+            # The old makers' case numbers («DWM 480C», «GR 927»), which the search finds only with the maker in
+            # front; the sources stay in calibre-data.
+            if CASE_NUMBERS.get(s["name"]):
+                item["caseNumbers"] = list(CASE_NUMBERS[s["name"]][0])
             # calibre-data's status: no longer in regular production, or unlikely to be found. The
             # app keeps rare calibres behind the search; absent means current and common.
             for tag in tags(s["name"]):

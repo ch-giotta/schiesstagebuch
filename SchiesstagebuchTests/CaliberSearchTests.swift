@@ -81,6 +81,36 @@ final class CaliberSearchTests: ModelTestCase {
         XCTAssertFalse(own.matches("Kurzwaffe"))
     }
 
+    func testFindsCaseNumbersOnlyWithTheirMaker() {
+        let keys = ["DWM 480C", "DWM 480D", "GR 927"].map(CaliberCatalog.caseNumberKey)
+        // The maker and the number, spelled any way, or the start of a number.
+        for query in ["DWM 480C", "dwm480c", "DWM 480 C", "DWM 480", "dwm 48", "GR 927", "gr927"] {
+            XCTAssertTrue(CaliberCatalog.findsCaseNumber(query, in: keys), query)
+        }
+        // A number or a maker alone, another maker's number, or an ordinary search.
+        for query in ["480", "927", "480C", "DWM", "GR", "HP 480", "GR 480", "", "9x19", "Pist Pat 41"] {
+            XCTAssertFalse(CaliberCatalog.findsCaseNumber(query, in: keys), query)
+        }
+        XCTAssertFalse(CaliberCatalog.findsCaseNumber("DWM 480", in: []), "a calibre without case numbers")
+    }
+
+    func testCatalogueCalibresAreFoundByTheirCaseNumbers() throws {
+        let json = #"{"calibers": [{"id": "9x19 mm", "name": "9x19 mm", "category": "Kurzwaffe", "aliases": [],"#
+            + #" "kind": "cartridge", "outline": {"width": 9.96, "height": 29.69}, "caseNumbers": ["DWM 480C", "GR 927"]}]}"#
+        let item = try XCTUnwrap(CaliberCatalog.decodeFile(Data(json.utf8))?.calibers.first)
+        XCTAssertEqual(item.caseNumbers, ["DWM 480C", "GR 927"])
+        // Every calibre the catalogue gives case numbers to (from the calibre-data that brings [case_numbers] on)
+        // is found by each of them, and only those calibres have any.
+        for item in CaliberCatalog.items {
+            let numbers = item.caseNumbers ?? []
+            XCTAssertEqual(CaliberCatalog.caseNumberKeys(id: item.id), numbers.map(CaliberCatalog.caseNumberKey), item.id)
+            let choice = CaliberChoice(item: item)
+            for number in numbers {
+                XCTAssertTrue(choice.matches(number), "\(item.id): \(number)")
+            }
+        }
+    }
+
     func testOwnCalibresMatchOnTheirName() {
         let own = Caliber(name: "6.5 Wildcat")
         context.insert(own)
