@@ -231,6 +231,13 @@ final class CaliberCatalogTests: ModelTestCase {
         XCTAssertEqual(CartridgeView.bulletFill("cupronickel"), .nickel)
     }
 
+    /// The 10x22 mm T's rubber ball and the 9 mm FX's plastic marking bullet are drawn in their material.
+    func testRubberAndPlasticBulletsAreDrawnInTheirMaterial() {
+        XCTAssertEqual(CartridgeView.bulletFill("rubber"), .rubber)
+        XCTAssertEqual(CartridgeView.bulletFill("plastic"), .plastic)
+        XCTAssertNotEqual(CartridgeView.bulletFill("rubber"), CartridgeView.bulletFill(nil))
+    }
+
     /// The app draws what is most commonly found today (Raven, 2026-11-22): the GP 11's copper jacket, the
     /// 7.62x54 mm R's steel case; where nothing changed, the original.
     func testTodaysBulletsAndCasesAreDrawn() throws {
