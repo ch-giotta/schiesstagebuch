@@ -38,6 +38,13 @@ def dimension_groups():
             if tuple(differ) == ("load",) for name in names}
 
 
+try:
+    from cartridges import is_shot_load  # noqa: E402
+except ImportError:  # a calibre-data from before its shot loads (SHOT_LOADS)
+    def is_shot_load(name):
+        return False
+
+
 def blank(s):
     """No bullet, the case is the whole round (calibre-data's is_blank, as Kaliberfinder applies it): to cartridges
     only, not to a shot shell or a loose projectile, whose measurements can coincide the same way. The search
@@ -62,6 +69,10 @@ def build():
                 item[tag] = True
             if blank(s):
                 item["blank"] = True
+                # A blank whose case holds shot (the .22 Long Shot, the Flobert à plombs rounds; calibre-data
+                # SHOT_LOADS): drawn as a blank, found by the shot words («Schrot»), not the blank words.
+                if is_shot_load(s["name"]):
+                    item["shotLoad"] = True
             calibers.append(item)
     names = {c["name"] for c in calibers}
     unknown = set(DISPLAY_ALIASES) - names
@@ -89,7 +100,7 @@ def preview(calibers, icons, path):
         if "head" in o:
             parts += f'<path d="{o["head"]}" fill="{"#a7adb4" if o.get("headMaterial") == "steel" else "#e3c16f"}" stroke="#333" stroke-width="0.25"/>'
         if "bullet" in o:
-            fill = {"steel": "#a7adb4", "cupronickel": "#c8cbce", "plastic": "#edede6", "lead": "#8a8c91"}.get(o.get("todayBulletMaterial", o.get("bulletMaterial")), "#b87333" if "case" in o else "#8a8c91")
+            fill = {"steel": "#a7adb4", "cupronickel": "#c8cbce", "plastic": "#edede6", "rubber": "#3a3a3c", "lead": "#8a8c91"}.get(o.get("todayBulletMaterial", o.get("bulletMaterial")), "#b87333" if "case" in o else "#8a8c91")
             parts += f'<path d="{o["bullet"]}" fill="{fill}" stroke="#333" stroke-width="0.25"/>'
         if "patch" in o:
             parts += f'<path d="{o["patch"]}" fill="#f2ede0" stroke="#333" stroke-width="0.25"/>'

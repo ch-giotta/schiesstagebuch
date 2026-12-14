@@ -56,6 +56,29 @@ final class CaliberSearchTests: ModelTestCase {
         }
     }
 
+    /// calibre-data's shot loads (the .22 Long Shot, the Flobert à plombs rounds; `shotLoad` in the catalogue) are
+    /// blanks to draw, but they have the shot words («Schrot»), not the blank words.
+    func testShotLoadsHaveTheShotWordsNotTheBlankWords() throws {
+        func item(_ fields: String) throws -> CaliberCatalog.Item {
+            let json = #"{"calibers": [{"id": ".22 Long Shot", "name": ".22 Long Shot", "category": "Randfeuer", "aliases": [],"#
+                + #" "kind": "rimfire", "outline": {"width": 7.06, "height": 22.38}, "blank": true"# + fields + "}]}"
+            return try XCTUnwrap(CaliberCatalog.decodeFile(Data(json.utf8))?.calibers.first)
+        }
+        let shotLoad = try item(#", "shotLoad": true"#)
+        let blank = try item("")
+        XCTAssertEqual(shotLoad.typeKey, CaliberCatalog.Item.typeKey("shot"))
+        XCTAssertEqual(blank.typeKey, CaliberCatalog.Item.typeKey("blank"))
+        let words = CaliberCatalog.typeWords(try XCTUnwrap(shotLoad.typeKey)).map(CaliberCatalog.searchKey)
+        for word in ["Schrot", "shotgun shell", "cartouche"] {
+            XCTAssertTrue(words.contains { $0.hasPrefix(CaliberCatalog.searchKey(word)) }, word)
+        }
+        XCTAssertFalse(words.contains { $0.hasPrefix(CaliberCatalog.searchKey("Platzpatrone")) })
+        // The catalogue's own shot loads (from the calibre-data that brings them) have the shot words too.
+        for item in CaliberCatalog.items where item.shotLoad == true {
+            XCTAssertEqual(item.typeKey, CaliberCatalog.Item.typeKey("shot"), item.id)
+        }
+    }
+
     func testFindsCalibresByTheirCategoryInEveryLanguage() throws {
         let shotgun = try catalogue("12/70")
         let nine = try catalogue("9x19")

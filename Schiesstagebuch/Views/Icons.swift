@@ -49,13 +49,14 @@ struct CartridgeView: View {
         return p
     }
 
-    /// Steel cap (GP 1890) or steel BB, plastic airsoft BB, bare lead, or a copper jacket;
-    /// loose balls, Minié bullets and pellets without a material are lead.
+    /// Steel cap (GP 1890) or steel BB, plastic airsoft BB or marking bullet (9 mm FX), rubber ball (10x22 mm T),
+    /// bare lead, or a copper jacket; loose balls, Minié bullets and pellets without a material are lead.
     static func bulletFill(_ material: String?, hasCase: Bool = true) -> Color {
         switch material {
         case "steel": .steel
         case "cupronickel": .nickel  // the silver jackets of early service rounds (calibre-data #115)
         case "plastic": .plastic
+        case "rubber": .rubber
         case "lead": .lead
         default: hasCase ? .copper : .lead
         }
@@ -126,6 +127,8 @@ extension Color {
     static let polymer = Color(red: 0.80, green: 0.10, blue: 0.14)
     /// Airsoft BB: most are white.
     static let plastic = Color(red: 0.93, green: 0.93, blue: 0.90)
+    /// A less-lethal round's rubber ball (10x22 mm T): black rubber.
+    static let rubber = Color(red: 0.23, green: 0.23, blue: 0.24)
     static let shotShell = Color(red: 0.75, green: 0.22, blue: 0.17)
 }
 

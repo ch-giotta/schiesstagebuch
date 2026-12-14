@@ -60,10 +60,13 @@ enum CaliberCatalog {
         let rare: Bool?
         /// A blank without a bullet (calibre-data's is_blank); absent for every other calibre.
         let blank: Bool?
+        /// A blank whose case holds shot (the .22 Long Shot, the Flobert à plombs rounds; calibre-data SHOT_LOADS):
+        /// drawn as a blank, found by the shot words; absent for every other calibre.
+        let shotLoad: Bool?
         let outline: Outline
 
-        /// The words of its type, by calibre-data's kind, or "blank" for a blank of any kind.
-        var typeKey: String? { Self.typeKey(blank == true ? "blank" : kind) }
+        /// The words of its type, by calibre-data's kind, "shot" for a shot load too, or "blank" for any other blank.
+        var typeKey: String? { Self.typeKey(shotLoad == true ? "shot" : blank == true ? "blank" : kind) }
 
         /// German words of a type of round, used as localization key: its translations list the same words
         /// (Kaliberfinder's `Cartridge.groupWordsKey`).
