@@ -2848,29 +2848,6 @@
         }
       }
     },
-    "Datum, Schiessanlage und Anlass gelten für alle %lld Stiche.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date, range and event apply to all %lld matches."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La date, le stand et l'événement valent pour les %lld cibles."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Data, poligono ed evento valgono per tutti i %lld programmi."
-          }
-        }
-      }
-    },
     "Davon schon importiert": {
       "extractionState": "manual",
       "localizations": {
@@ -3718,29 +3695,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impostazioni per il tiro sportivo"
-          }
-        }
-      }
-    },
-    "Eintrag bearbeiten": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit entry"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifier l'entrée"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifica voce"
           }
         }
       }
@@ -12522,6 +12476,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Programma"
+          }
+        }
+      }
+    },
+    "Stich bearbeiten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit match"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la cible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica programma"
           }
         }
       }

@@ -25,9 +25,14 @@ final class EditorPickerUITests: XCTestCase {
         app.staticTexts["Stgw 90"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Ausrüstung"].firstMatch.waitForExistence(timeout: 5), "The Stich did not open")
         // Give the sample entry (18 shots, no split) 3 Probeschüsse: 3 Probe, 18 Wertung.
-        let editor = app.navigationBars["Eintrag bearbeiten"]
+        let editor = app.navigationBars["Stich bearbeiten"]
         app.buttons["Bearbeiten"].firstMatch.tap()
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        // The same form as for a new Stich: it starts with the Stich, date, range and Anlass are the event's
+        // (Raven 2026-12-21).
+        XCTAssertTrue(app.textFields["Stich"].firstMatch.exists, "The form does not start with the Stich")
+        XCTAssertFalse(app.textFields["Anlass"].exists, "The Anlass is changed on the event's screen")
+        XCTAssertFalse(app.datePickers["Datum"].exists, "The date is changed on the event's screen")
         let split = app.buttons["Probe/Wertung"].firstMatch
         XCTAssertTrue(scroll(to: split), "No «Probe/Wertung» segment")
         split.tap()
@@ -60,7 +65,7 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Stich hinzufügen"].firstMatch.waitForExistence(timeout: 5), "The Anlass screen did not open")
         app.staticTexts["Stgw 90"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Ausrüstung"].firstMatch.waitForExistence(timeout: 5), "The Stich did not open")
-        let editor = app.navigationBars["Eintrag bearbeiten"]
+        let editor = app.navigationBars["Stich bearbeiten"]
         app.buttons["Bearbeiten"].firstMatch.tap()
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
         let shots = app.buttons["Einzelschüsse"].firstMatch
@@ -187,7 +192,7 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Stich hinzufügen"].firstMatch.waitForExistence(timeout: 5), "The Anlass screen did not open")
         app.staticTexts["Stgw 90"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Ausrüstung"].firstMatch.waitForExistence(timeout: 5), "The Stich did not open")
-        let editor = app.navigationBars["Eintrag bearbeiten"]
+        let editor = app.navigationBars["Stich bearbeiten"]
         app.buttons["Bearbeiten"].firstMatch.tap()
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
         let shots = app.buttons["Einzelschüsse"].firstMatch

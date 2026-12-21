@@ -122,7 +122,6 @@ T = {
         "L'esportazione non contiene calibri. A ogni munizione viene assegnato un calibro, che determina anche i calibri delle tue armi."),
     "Eigenes Kaliber": ("Custom calibre", "Calibre personnalisé", "Calibro personalizzato"),
     "Einstellungen": ("Settings", "Réglages", "Impostazioni"),
-    "Eintrag bearbeiten": ("Edit entry", "Modifier l'entrée", "Modifica voce"),
     "Eintrag löschen?": ("Delete entry?", "Supprimer l'entrée ?", "Eliminare la voce?"),
     "Einträge": ("Entries", "Entrées", "Voci"),
     "Einträge bleiben erhalten, verlieren aber die Waffe. Archivieren behält alles.": (
@@ -285,6 +284,7 @@ T = {
     "Neuer Anlass": ("New event", "Nouvel événement", "Nuovo evento"),
     "Anlass erfassen": ("Log event", "Saisir un événement", "Registra evento"),
     "Neuer Stich": ("New match", "Nouvelle cible", "Nuovo programma"),
+    "Stich bearbeiten": ("Edit match", "Modifier la cible", "Modifica programma"),
     "Die Stiche erfasst du anschliessend im Anlass.": (
         "You add the matches in the event afterwards.",
         "Tu saisis ensuite les cibles dans l'événement.",
@@ -591,10 +591,6 @@ T = {
     "Aufgelegt": ("Rested", "Appuyé", "Appoggiato"),
     "Weiter": ("Next", "Suivant", "Avanti"),
     "Weiterer Stich": ("Another match", "Autre cible", "Altro programma"),
-    "Datum, Schiessanlage und Anlass gelten für alle %lld Stiche.": (
-        "Date, range and event apply to all %lld matches.",
-        "La date, le stand et l'événement valent pour les %lld cibles.",
-        "Data, poligono ed evento valgono per tutti i %lld programmi."),
     "Fotos werden geladen …": ("Loading photos …", "Chargement des photos …", "Caricamento delle foto …"),
     "Gilt für alle %lld Stiche dieses Anlasses.": (
         "Applies to all %lld matches of this event.",

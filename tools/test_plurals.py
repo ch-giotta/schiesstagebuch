@@ -31,7 +31,7 @@ class PluralTests(unittest.TestCase):
         fine = {"Foto %lld", "Passe %lld", "Schuss %lld", "~%lld m", "%lld× geschossen", "Scheiben ~%lld m höher", "Scheiben ~%lld m tiefer",
                 "%lld hoch", "%lld tief", "%lld rechts", "%lld links", "%lld bei hoch", "%lld bei tief", "%lld bei rechts", "%lld bei links",
                 # Only shown for two or more.
-                "Datum, Schiessanlage und Anlass gelten für alle %lld Stiche.", "Gilt für alle %lld Stiche dieses Anlasses.",
+                "Gilt für alle %lld Stiche dieses Anlasses.",
                 "Der Export enthält nur Verweise auf Fotos in deiner Mediathek (%lld). "
                 "Sie werden gefunden, wenn die Fotos noch auf diesem Gerät oder in iCloud-Fotos sind."}
         open_ = sorted(k for k in T if k.count("%lld") == 1 and k not in ONE and k not in fine)

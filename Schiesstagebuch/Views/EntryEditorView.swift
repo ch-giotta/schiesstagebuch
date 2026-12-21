@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
-/// Edit an entry (one Stich, with the shared part of its event), or add a Stich to `addingTo`, the event
-/// recorded before it: that form starts with the Stich itself and repeats nothing of the event
-/// (Raven 2026-11-09). Changes are only written on "Sichern".
+/// Edit a Stich, or add one to `addingTo`, the event recorded before it. Both use the same form: it starts
+/// with the Stich itself and repeats nothing of the event (Raven 2026-11-09); date, range and Anlass are
+/// changed on the event's screen (Raven 2026-12-21). Changes are only written on "Sichern".
 struct EntryEditorView: View {
     @Environment(\.term) private var term
     let entry: Entry?
@@ -16,7 +16,7 @@ struct EntryEditorView: View {
     init(entry: Entry) {
         self.entry = entry
         addingTo = nil
-        _date = State(initialValue: entry.date); _range = State(initialValue: entry.range); _event = State(initialValue: entry.eventName)
+        _date = State(initialValue: entry.date); _range = State(initialValue: entry.range)
         _stich = State(initialValue: entry.stich); _relay = State(initialValue: entry.relay); _targetNumber = State(initialValue: entry.targetNumber)
         _time = State(initialValue: entry.time)
         _weapon = State(initialValue: entry.weapon); _caliber = State(initialValue: entry.caliber)
@@ -48,14 +48,12 @@ struct EntryEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(filter: #Predicate<Weapon> { !$0.isArchived }, sort: \Weapon.name) private var weapons: [Weapon]
-    @Query(sort: \ShootingRange.name) private var ranges: [ShootingRange]
     @Query(filter: #Predicate<Ammunition> { !$0.isArchived }, sort: \Ammunition.name) private var ammunitions: [Ammunition]
     @Query(sort: \Entry.date, order: .reverse) private var allEntries: [Entry]
     @Query(sort: \ShootingTarget.name) private var targets: [ShootingTarget]
 
     @State private var date = Date.now
     @State private var range: ShootingRange?
-    @State private var event = ""
     @State private var stich = ""
     @State private var relay = ""
     @State private var targetNumber = ""
@@ -108,12 +106,6 @@ struct EntryEditorView: View {
 
     enum QuickAdd: Identifiable { case weapon, ammunition; var id: Self { self } }
 
-    /// Stiche of the event once this one is saved.
-    private var stichCount: Int {
-        if let addingTo { return addingTo.stichCount + 1 }
-        return entry?.shootingEvent?.stichCount ?? 1
-    }
-
     /// Stich names used before, so the same Stich is spelled alike and groups in the statistics.
     private var recentStiche: [String] { StichStats.recentNames(in: allEntries) }
 
@@ -139,19 +131,6 @@ struct EntryEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                // The shared part of the event only when editing: a new Stich starts with its own name.
-                if entry != nil {
-                    Section {
-                        DatePicker("Datum", selection: $date, displayedComponents: .date)
-                        RangePickerRow(selection: $range, ranges: ranges)
-                        TextField("Anlass", text: $event)
-                    } footer: {
-                        if stichCount > 1 {
-                            Text("Datum, Schiessanlage und Anlass gelten für alle \(stichCount) Stiche.")
-                        }
-                    }
-                }
-
                 Section {
                     HStack {
                         TextField(scoring == .ipsc ? "Stage".loc : "Stich".loc, text: $stich)
@@ -264,7 +243,7 @@ struct EntryEditorView: View {
             }
             .scrollDismissesKeyboard(.immediately)
             .interactiveDismissDisabled() // only Abbrechen or Sichern closes it
-            .navigationTitle(entry != nil ? "Eintrag bearbeiten".loc : firstStich ? "Neuer Stich".loc : "Weiterer Stich".loc)
+            .navigationTitle(entry != nil ? "Stich bearbeiten".loc : firstStich ? "Neuer Stich".loc : "Weiterer Stich".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
@@ -281,11 +260,6 @@ struct EntryEditorView: View {
                 guard didLoad, let new else { return }
                 if let caliber, new.fits(caliber) { return }
                 caliber = weapon?.preferredCaliber(for: new)
-            }
-            .onChange(of: date) { _, new in
-                guard didLoad, let barrel, let weapon, !barrel.isMounted(on: new) else { return }
-                // A barrel that was not fitted on the new day: switch to the one that was.
-                self.barrel = weapon.barrel(for: caliber, on: new) ?? weapon.preferredBarrel(on: new) ?? barrel
             }
             .onChange(of: caliber) { _, new in
                 guard didLoad else { return }
@@ -533,7 +507,7 @@ struct EntryEditorView: View {
         guard !didLoad else { return }
         if let addingTo {
             // A Stich of the event: the shared part as it is.
-            date = addingTo.date; range = addingTo.range; event = addingTo.name
+            date = addingTo.date; range = addingTo.range
             loadScoring(of: addingTo)
             if let last = addingTo.sortedEntries.last {
                 // Another Stich of the same event: the rest from its last Stich.
@@ -612,16 +586,9 @@ struct EntryEditorView: View {
         // The event: the one the Stich is added to, or the edited entry's (made anew only for an
         // entry a sync left without one).
         let shootingEvent = addingTo ?? ShootingEvent.of(target, in: context)
-        let moved = !Calendar.current.isDate(date, inSameDayAs: shootingEvent.date)
         shootingEvent.add(target)
-        // A further Stich does not show date, range and Anlass: it leaves them as they are now, not as they
-        // were when the sheet opened (another device may have changed them since).
-        if addingTo == nil {
-            shootingEvent.setDate(date)
-            let newRange = range?.saved(in: context), newName = event.trimmingCharacters(in: .whitespaces)
-            if shootingEvent.range != newRange { shootingEvent.range = newRange }
-            if shootingEvent.name != newName { shootingEvent.name = newName }
-        }
+        // The form does not show date, range and Anlass: they stay as they are now, not as they were when
+        // the sheet opened (another device may have changed them since).
         target.stich = stich.trimmingCharacters(in: .whitespaces)
         target.relay = relay.trimmingCharacters(in: .whitespaces); target.targetNumber = targetNumber.trimmingCharacters(in: .whitespaces)
         target.time = time
@@ -674,11 +641,6 @@ struct EntryEditorView: View {
         // Shot-based maintenance reminders fire when this entry crosses a limit.
         if let weapon { MaintenanceNotifier.refresh(weapon, previouslyDue: previouslyDue) }
         if let oldWeapon, oldWeapon != weapon { MaintenanceNotifier.refresh(oldWeapon) }
-        // Moving the event moves its other Stiche too, which changes their weapons' day counts.
-        if moved {
-            Set((shootingEvent.entries ?? []).compactMap(\.weapon)).subtracting([weapon, oldWeapon].compactMap { $0 })
-                .forEach { MaintenanceNotifier.refresh($0) }
-        }
         dismiss()
     }
 }
