@@ -211,7 +211,7 @@ final class ScoringSystemTests: ModelTestCase {
 
     func testBackupFromBeforeScoringSystemsLoadsAsPoints() throws {
         let json = """
-        {"version": 2, "exportedAt": "2026-03-01T12:00:00Z", "calibers": [], "weapons": [], "ammunition": [],
+        {"version": 3, "exportedAt": "2026-03-01T12:00:00Z", "calibers": [], "weapons": [], "ammunition": [],
          "ranges": [], "maintenance": [],
          "events": [{"id": "6F9619FF-8B86-D011-B42D-00C04FC964FF", "date": "2026-03-01T12:00:00Z", "name": "Training",
                      "createdAt": "2026-03-01T12:00:00Z"}],

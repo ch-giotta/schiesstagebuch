@@ -303,8 +303,6 @@ final class ShootingEvent {
     var date: Date = Date.now
     /// Anlass, e.g. "Training", "Feldschiessen"; empty when none was entered.
     var name: String = ""
-    /// Weather as JSON (`WeatherRecord`); nil when none was recorded, e.g. indoors.
-    var weatherData: Data?
     /// `ScoringSystem` raw value: how the Stiche are scored.
     var scoringSystemRaw: String = "rings"
     /// IPSC only: division, e.g. "Production"; empty when not entered.
@@ -403,8 +401,6 @@ final class Entry {
     var filterColor: String = ""
     /// Second filter stacked with `filterColor` ("" = none), e.g. +0.25.
     var secondFilterColor: String = ""
-    /// Until 2026-11-10 a lens value; kept for stores and iCloud, no longer shown.
-    var diopter: Double?
     /// Diopter corrections of this Stich in clicks: up (negative: down) and right (negative: left); both nil when none.
     var diopterUp: Int?
     var diopterRight: Int?

@@ -6,14 +6,7 @@ import Foundation
 struct SportFeatures: OptionSet, Hashable {
     let rawValue: Int
 
-    /// Bit 1 was one switch for diopter, ring and iris until 2026-11-09 (Raven: three switches); a stored
-    /// value with it switches all three on, and is written back without it.
-    init(rawValue: Int) {
-        let legacySight = 1 << 1
-        self.rawValue = rawValue & legacySight != 0
-            ? (rawValue & ~legacySight) | Self.sight.rawValue
-            : rawValue
-    }
+    // Bit 1 stays unused: until 2026-11-09 it was one switch for diopter, ring and iris.
 
     /// Filters (up to two per entry: colour, polarising or correction), on the glasses or built into a rifle's diopter,
     /// and the filter list in Settings.

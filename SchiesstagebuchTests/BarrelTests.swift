@@ -354,12 +354,12 @@ final class BarrelTests: ModelTestCase {
         XCTAssertEqual(restored.totalShots, 340)
     }
 
-    func testBackupFromBeforeBarrelsStillRestores() throws {
+    func testBackupOfAFirearmWithoutBarrelsRestores() throws {
         let json = """
-        {"version":1,"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"ranges":[],"ammunition":[],"maintenance":[],
-         "weapons":[{"id":"6A1C5E3E-0000-4000-8000-000000000001","name":"P75","isArchived":false,"caliberIDs":[],
+        {"version":3,"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"ranges":[],"ammunition":[],"maintenance":[],
+         "weapons":[{"id":"6A1C5E3E-0000-4000-8000-000000000001","name":"P75","isArchived":false,
                      "cleaningIntervalShots":0,"cleaningIntervalDays":0,"serviceIntervalShots":0,"serviceIntervalDays":0}],
-         "entries":[{"id":"6A1C5E3E-0000-4000-8000-000000000002","date":"2026-01-01T12:00:00Z","event":"",
+         "entries":[{"id":"6A1C5E3E-0000-4000-8000-000000000002","date":"2026-01-01T12:00:00Z",
                      "shotCount":10,"result":"","notes":"","photos":[],
                      "weaponID":"6A1C5E3E-0000-4000-8000-000000000001"}]}
         """
@@ -369,26 +369,6 @@ final class BarrelTests: ModelTestCase {
         XCTAssertNil(e.effectiveBarrel)
         XCTAssertEqual(e.weapon?.name, "P75")
         XCTAssertTrue(e.weapon?.extraSerials.isEmpty == true)
-    }
-
-    func testBackupWithWeaponCalibresGetsABarrelPerCalibre() throws {
-        let json = """
-        {"version":1,"exportedAt":"2026-01-01T00:00:00Z","ranges":[],"ammunition":[],"maintenance":[],"entries":[],
-         "calibers":[{"id":"6A1C5E3E-0000-4000-8000-0000000000A1","name":"9x19 mm","category":"Kurzwaffe","isArchived":false},
-                     {"id":"6A1C5E3E-0000-4000-8000-0000000000A2","name":".22 LR","category":"Randfeuer","isArchived":false}],
-         "weapons":[{"id":"6A1C5E3E-0000-4000-8000-000000000001","name":"P210","isArchived":false,
-                     "caliberIDs":["6A1C5E3E-0000-4000-8000-0000000000A1","6A1C5E3E-0000-4000-8000-0000000000A2"],
-                     "defaultCaliberID":"6A1C5E3E-0000-4000-8000-0000000000A2",
-                     "cleaningIntervalShots":0,"cleaningIntervalDays":0,"serviceIntervalShots":0,"serviceIntervalDays":0}]}
-        """
-        let container = try ModelContainer(for: SchiesstagebuchApp.schema,
-                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
-        let target = ModelContext(container)
-        try Backup.restore(from: Data(json.utf8), into: target)
-        let w = try XCTUnwrap(try target.fetch(FetchDescriptor<Weapon>()).first)
-        XCTAssertEqual(w.barrels?.count, 2)
-        XCTAssertEqual(Set(w.calibers.map(\.name)), ["9x19 mm", ".22 LR"])
-        XCTAssertEqual(w.sortedBarrels.first(where: \.isDefault)?.caliberSummary, ".22 LR")
     }
 
     func testCSVLeavesTheBarrelEmptyForASingleBarrel() throws {

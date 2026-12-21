@@ -2043,6 +2043,29 @@
         }
       }
     },
+    "Backup stammt aus einer zu alten Testversion der App.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup was made by a test version of the app that is too old."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sauvegarde provient d'une version de test de l'app trop ancienne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo backup proviene da una versione di prova dell'app troppo vecchia."
+          }
+        }
+      }
+    },
     "Backup wiederherstellen": {
       "extractionState": "manual",
       "localizations": {
