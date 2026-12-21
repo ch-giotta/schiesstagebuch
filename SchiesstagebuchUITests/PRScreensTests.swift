@@ -94,10 +94,11 @@ final class PRScreensTests: XCTestCase {
             if open(app.buttons["Bearbeiten"].firstMatch) {
                 if open(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Kaliber")).firstMatch) {
                     snap("07b-Lauf-bearbeiten")
-                    // The picker: the barrel's calibres on top, the user's and the catalogue below.
+                    // The picker: same-measurement calibres on top, the user's and the catalogue below.
+                    // A tap adds one calibre and returns to the barrel.
                     if open(app.buttons["chooseCalibers"].firstMatch) {
                         snap("07bb-Kaliber-waehlen")
-                        app.buttons["Fertig"].firstMatch.tap()
+                        app.buttons["cancelCaliberPicker"].firstMatch.tap()
                     }
                     app.buttons["Abbrechen"].firstMatch.tap()
                 }

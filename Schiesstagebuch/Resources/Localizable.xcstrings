@@ -1928,29 +1928,6 @@
         }
       }
     },
-    "Ausgewählt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sélectionnés"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selezionati"
-          }
-        }
-      }
-    },
     "Ausrüstung": {
       "extractionState": "manual",
       "localizations": {
@@ -6310,6 +6287,29 @@
         }
       }
     },
+    "Kaliber hinzufügen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add calibre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un calibre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi calibro"
+          }
+        }
+      }
+    },
     "Kaliber suchen": {
       "extractionState": "manual",
       "localizations": {
@@ -6339,19 +6339,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose calibres"
+            "value": "Choose calibre"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir les calibres"
+            "value": "Choisir un calibre"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli i calibri"
+            "value": "Scegli un calibro"
           }
         }
       }
