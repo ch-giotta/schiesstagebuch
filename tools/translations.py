@@ -73,7 +73,6 @@ T = {
     "Archivierte zeigen": ("Show archived", "Afficher les archivées", "Mostra archiviate"),
     "Aus": ("Off", "Désactivé", "Disattivato"),
     "Ein": ("On", "Activé", "Attivato"),
-    "Ausgewählt": ("Selected", "Sélectionnés", "Selezionati"),
     "Ausrüstung": ("Equipment", "Équipement", "Equipaggiamento"),
     "Backup exportieren": ("Export backup", "Exporter une sauvegarde", "Esporta backup"),
     "Backup stammt aus einer neueren App-Version.": (
@@ -189,7 +188,8 @@ T = {
     "Kaliber (Mehrzahl)": ("Calibres", "Calibres", "Calibri", "Kaliber"),
     "Kaliber bearbeiten": ("Edit calibre", "Modifier le calibre", "Modifica calibro"),
     "Kaliber suchen": ("Search calibres", "Rechercher un calibre", "Cerca calibro"),
-    "Kaliber wählen": ("Choose calibres", "Choisir les calibres", "Scegli i calibri"),
+    "Kaliber hinzufügen": ("Add calibre", "Ajouter un calibre", "Aggiungi calibro"),
+    "Kaliber wählen": ("Choose calibre", "Choisir un calibre", "Scegli un calibro"),
     "Katalog": ("Catalogue", "Catalogue", "Catalogo"),
     "Ein Kaliber aus dem Katalog gehört zu deinen, sobald du es wählst. Seltene zeigt erst die Suche.": (
         "A calibre from the catalogue becomes yours as soon as you choose it. Rare ones appear only in the search.",
