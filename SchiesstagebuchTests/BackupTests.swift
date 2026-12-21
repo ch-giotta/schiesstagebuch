@@ -102,7 +102,7 @@ final class BackupTests: ModelTestCase {
 
     func testCalibresWithTheSameNameRestoreAsOne() throws {
         let json = """
-        {"version":1,"exportedAt":"2026-01-01T00:00:00Z","weapons":[],"ammunition":[],"ranges":[],"maintenance":[],"entries":[],
+        {"version":3,"exportedAt":"2026-01-01T00:00:00Z","weapons":[],"ammunition":[],"ranges":[],"maintenance":[],"entries":[],
          "calibers":[{"id":"6A1C5E3E-0000-4000-8000-000000000001","name":"9mm Luger","category":"Kurzwaffe","isArchived":false},
                      {"id":"6A1C5E3E-0000-4000-8000-000000000002","name":"9 mm luger","category":"Kurzwaffe","isArchived":false}]}
         """
@@ -123,7 +123,7 @@ final class BackupTests: ModelTestCase {
         let renamed = Caliber(name: "9 mm Para"); renamed.catalogID = "9x19 mm"; context.insert(renamed)
         try context.save()
         let json = """
-        {"version":1,"exportedAt":"2026-01-01T00:00:00Z","weapons":[],"ammunition":[],"ranges":[],"maintenance":[],"entries":[],
+        {"version":3,"exportedAt":"2026-01-01T00:00:00Z","weapons":[],"ammunition":[],"ranges":[],"maintenance":[],"entries":[],
          "calibers":[{"id":"6A1C5E3E-0000-4000-8000-000000000003","name":"9x19 mm","category":"Kurzwaffe","isArchived":false,"catalogID":"9x19 mm"}]}
         """
         try Backup.restore(from: Data(json.utf8), into: context)
@@ -224,14 +224,16 @@ final class BackupTests: ModelTestCase {
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ShootingRange>()), 2, "the 50/25 m stand is a different range")
     }
 
-    func testRestoresBackupFromBeforeTheNewFields() throws {
+    func testRestoresBackupWithoutTheOptionalFields() throws {
         let json = """
-        {"version":1,"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"weapons":[],"ammunition":[],
+        {"version":3,"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"weapons":[],"ammunition":[],
          "ranges":[{"id":"6A1C5E3E-0000-4000-8000-000000000001","name":"Albisgüetli","place":"Zürich","isArchived":false}],
          "maintenance":[],
-         "entries":[{"id":"6A1C5E3E-0000-4000-8000-000000000002","date":"2026-01-01T12:00:00Z","event":"Training",
-                     "shotCount":10,"result":"85","notes":"","photos":[],
-                     "rangeID":"6A1C5E3E-0000-4000-8000-000000000001"}]}
+         "events":[{"id":"6A1C5E3E-0000-4000-8000-000000000003","date":"2026-01-01T12:00:00Z","name":"Training",
+                    "rangeID":"6A1C5E3E-0000-4000-8000-000000000001","createdAt":"2026-01-01T12:00:00Z"}],
+         "entries":[{"id":"6A1C5E3E-0000-4000-8000-000000000002","date":"2026-01-01T12:00:00Z",
+                     "eventID":"6A1C5E3E-0000-4000-8000-000000000003",
+                     "shotCount":10,"result":"85","notes":"","photos":[]}]}
         """
         try Backup.restore(from: Data(json.utf8), into: context)
         let e = try XCTUnwrap(try context.fetch(FetchDescriptor<Entry>()).first)
@@ -242,7 +244,7 @@ final class BackupTests: ModelTestCase {
         XCTAssertNil(e.lot)
         XCTAssertNil(e.range?.latitude)
         XCTAssertEqual(e.range?.address, "")
-        XCTAssertEqual(e.range?.name, "Albisgüetli", "version 1 kept the range on the entry")
+        XCTAssertEqual(e.range?.name, "Albisgüetli")
         XCTAssertEqual(e.eventName, "Training")
         XCTAssertEqual(e.shootingEvent?.stichCount, 1)
     }

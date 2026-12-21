@@ -79,6 +79,10 @@ T = {
         "This backup was made by a newer version of the app.",
         "Cette sauvegarde provient d'une version plus récente de l'app.",
         "Questo backup proviene da una versione più recente dell'app."),
+    "Backup stammt aus einer zu alten Testversion der App.": (
+        "This backup was made by a test version of the app that is too old.",
+        "Cette sauvegarde provient d'une version de test de l'app trop ancienne.",
+        "Questo backup proviene da una versione di prova dell'app troppo vecchia."),
     "Backup wiederherstellen": ("Restore backup", "Restaurer une sauvegarde", "Ripristina backup"),
     "Backup wiederherstellen?": ("Restore a backup?", "Restaurer une sauvegarde ?", "Ripristinare un backup?"),
     "Backup wählen": ("Choose backup", "Choisir la sauvegarde", "Scegli il backup"),
