@@ -272,7 +272,7 @@ extension View {
     }
 }
 
-/// The chosen calibres under the «Kaliber» button. Swipe left to remove one; the last one stays.
+/// The chosen calibres, above the «Kaliber hinzufügen» row. Swipe left to remove one; the last one stays.
 struct SelectedCaliberRows: View {
     @Binding var selection: Set<Caliber>
 

@@ -662,12 +662,12 @@ struct CaliberPicker: View {
                 }
             }
             // A calibre made here is picked like one from the list: the list closes once its editor has.
-            .sheet(isPresented: $adding, onDismiss: { if addedOwn { dismiss() } }) {
+            .sheet(isPresented: $adding, onDismiss: { if addedOwn { dismiss() } }, content: {
                 CaliberEditorView(caliber: nil, initialName: search) {
                     selection.insert($0)
                     addedOwn = true
                 }
-            }
+            })
         }
     }
 
