@@ -525,7 +525,7 @@ enum Backup {
             cols.append(e.position?.title ?? "")
             cols.append(e.weapon?.name ?? "")
             cols.append(e.caliber?.name ?? "")
-            cols.append(e.weapon?.hasSeveralBarrels == true ? e.effectiveBarrel?.displayName ?? "" : "")
+            cols.append(e.effectiveBarrel?.displayName ?? "")
             cols.append(e.ammunition?.name ?? "")
             cols.append(e.lot?.number ?? "")
             cols.append(String(e.shotCount))

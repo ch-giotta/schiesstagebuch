@@ -197,9 +197,8 @@ struct WeaponStatsView: View {
     var body: some View {
         ItemStatsList(entries: weapon.entries ?? []) {
         } breakdowns: { entries in
-            if weapon.hasSeveralBarrels {
-                Section { BreakdownChart(title: "Pro Lauf", entries: entries, key: \.effectiveBarrel, label: \.displayName) }
-            }
+            // Also with one barrel, as «Pro Kaliber» with one calibre (Raven 2026-12-21).
+            Section { BreakdownChart(title: "Pro Lauf", entries: entries, key: \.effectiveBarrel, label: \.displayName) }
             // Calibre and ammunition together (Raven 2026-11-15): the ammunition is the calibre's.
             Section {
                 BreakdownChart(title: "Pro Kaliber", entries: entries, key: \.caliber, label: \.name)
