@@ -263,7 +263,9 @@ final class ShootingEventTests: ModelTestCase {
             {"version":\(version),"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"weapons":[],
              "ammunition":[],"ranges":[],"maintenance":[],"entries":[]}
             """
-            XCTAssertThrowsError(try Backup.restore(from: Data(json.utf8), into: context), "version \(version)")
+            XCTAssertThrowsError(try Backup.restore(from: Data(json.utf8), into: context), "version \(version)") { error in
+                XCTAssertEqual(error.localizedDescription, "Backup stammt aus einer zu alten Testversion der App.".loc)
+            }
         }
     }
 

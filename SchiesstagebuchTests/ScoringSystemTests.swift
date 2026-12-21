@@ -209,7 +209,7 @@ final class ScoringSystemTests: ModelTestCase {
         XCTAssertNil(other.ipscStage)
     }
 
-    func testBackupFromBeforeScoringSystemsLoadsAsPoints() throws {
+    func testBackupWithoutScoringFieldsLoadsAsPoints() throws {
         let json = """
         {"version": 3, "exportedAt": "2026-03-01T12:00:00Z", "calibers": [], "weapons": [], "ammunition": [],
          "ranges": [], "maintenance": [],
