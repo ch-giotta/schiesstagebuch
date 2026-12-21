@@ -12,9 +12,11 @@ enum EventSuggestions {
 
     private static let folding: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
 
+    /// `exactOnly`: a name is dropped only when typed with its exact spelling, so "anschutz" still offers «Anschütz».
     static func suggestions(for query: String, in history: [(event: String, date: Date)],
-                            limit: Int = defaultLimit) -> [String] {
-        let needle = fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
+                            limit: Int = defaultLimit, exactOnly: Bool = false) -> [String] {
+        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let needle = fold(typed)
         guard !needle.isEmpty, limit > 0 else { return [] }
 
         struct Candidate { var name: String; var count = 0; var last = Date.distantPast }
@@ -31,7 +33,7 @@ enum EventSuggestions {
 
         let ranked: [(tier: Int, candidate: Candidate)] = byKey.compactMap { key, c in
             // Typing the full name needs no suggestion.
-            guard key != needle, let tier = tier(of: needle, in: key) else { return nil }
+            guard exactOnly ? c.name != typed : key != needle, let tier = tier(of: needle, in: key) else { return nil }
             return (tier, c)
         }
         return ranked.sorted { a, b in

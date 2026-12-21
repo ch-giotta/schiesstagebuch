@@ -22,10 +22,10 @@ enum Manufacturers {
     /// Makers already used come first (most often used first), then built-in ones not used yet.
     static func suggestions(for query: String, used: [String], limit: Int = defaultLimit) -> [String] {
         let farPast = Date.distantPast
-        let mine = EventSuggestions.suggestions(for: query, in: used.map { (event: $0, date: farPast) }, limit: limit)
+        let mine = EventSuggestions.suggestions(for: query, in: used.map { (event: $0, date: farPast) }, limit: limit, exactOnly: true)
         let taken = Set((mine + used).map(fold))
         let others = EventSuggestions.suggestions(for: query, in: known.filter { !taken.contains(fold($0)) }
-                                                    .map { (event: $0, date: farPast) }, limit: limit)
+                                                    .map { (event: $0, date: farPast) }, limit: limit, exactOnly: true)
         return Array((mine + others).prefix(limit))
     }
 

@@ -89,16 +89,7 @@ final class PRScreensTests: XCTestCase {
             snap("06b-Neue-Waffe-Lauf")
             app.buttons["Abbrechen"].firstMatch.tap()
         }
-        // The manufacturer field above the model, suggesting makers while typing.
-        if open(app.buttons["Waffe hinzufügen"].firstMatch) {
-            let maker = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "Hersteller (optional)")).firstMatch
-            if open(maker) {
-                maker.typeText("Ha")
-                _ = app.buttons["Hämmerli"].firstMatch.waitForExistence(timeout: 5)
-                snap("06c-Neue-Waffe-Hersteller")
-            }
-            app.buttons["Abbrechen"].firstMatch.tap()
-        }
+        manufacturerStop()
         if open(app.staticTexts["Stgw 90"].firstMatch) {
             snap("07-Waffe")
             if open(app.buttons["Bearbeiten"].firstMatch) {
@@ -786,6 +777,18 @@ final class PRScreensTests: XCTestCase {
             last = now
         }
         note("settle «\(element.label.prefix(30))» still moving after 2 s")
+    }
+
+    /// The manufacturer field above the model, suggesting makers while typing.
+    private func manufacturerStop() {
+        guard open(app.buttons["Waffe hinzufügen"].firstMatch) else { return }
+        let maker = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "Hersteller (optional)")).firstMatch
+        if open(maker) {
+            maker.typeText("Ha")
+            _ = app.buttons["Hämmerli"].firstMatch.waitForExistence(timeout: 5)
+            snap("06c-Neue-Waffe-Hersteller")
+        }
+        app.buttons["Abbrechen"].firstMatch.tap()
     }
 
     /// The firearm menu in the Stich editor, ending with «Waffe hinzufügen».
