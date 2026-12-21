@@ -92,7 +92,8 @@ final class PRScreensTests: XCTestCase {
         if open(app.staticTexts["Stgw 90"].firstMatch) {
             snap("07-Waffe")
             if open(app.buttons["Bearbeiten"].firstMatch) {
-                if open(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Kaliber")).firstMatch) {
+                // A single barrel is listed too (Raven 2026-12-21), so the Stgw's one barrel opens its editor.
+                if open(app.buttons["barrelRow"].firstMatch) {
                     snap("07b-Lauf-bearbeiten")
                     // The picker: the barrel's calibres on top, the user's and the catalogue below.
                     if open(app.buttons["chooseCalibers"].firstMatch) {
