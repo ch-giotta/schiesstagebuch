@@ -153,7 +153,7 @@ extension Weapon {
     }
 
     /// Makes sure a barrel fires this calibre, adding a barrel for it when none does. Used by
-    /// the old-app import and by restoring backups from before barrels.
+    /// the Schusszähler import and the screenshot data.
     @discardableResult
     func ensureBarrel(for caliber: Caliber, in context: ModelContext) -> Barrel {
         if let existing = sortedBarrels.first(where: { ($0.calibers ?? []).contains(caliber) }) { return existing }

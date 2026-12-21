@@ -73,13 +73,16 @@ T = {
     "Archivierte zeigen": ("Show archived", "Afficher les archivées", "Mostra archiviate"),
     "Aus": ("Off", "Désactivé", "Disattivato"),
     "Ein": ("On", "Activé", "Attivato"),
-    "Ausgewählt": ("Selected", "Sélectionnés", "Selezionati"),
     "Ausrüstung": ("Equipment", "Équipement", "Equipaggiamento"),
     "Backup exportieren": ("Export backup", "Exporter une sauvegarde", "Esporta backup"),
     "Backup stammt aus einer neueren App-Version.": (
         "This backup was made by a newer version of the app.",
         "Cette sauvegarde provient d'une version plus récente de l'app.",
         "Questo backup proviene da una versione più recente dell'app."),
+    "Backup stammt aus einer zu alten Testversion der App.": (
+        "This backup was made by a test version of the app that is too old.",
+        "Cette sauvegarde provient d'une version de test de l'app trop ancienne.",
+        "Questo backup proviene da una versione di prova dell'app troppo vecchia."),
     "Backup wiederherstellen": ("Restore backup", "Restaurer une sauvegarde", "Ripristina backup"),
     "Backup wiederherstellen?": ("Restore a backup?", "Restaurer une sauvegarde ?", "Ripristinare un backup?"),
     "Backup wählen": ("Choose backup", "Choisir la sauvegarde", "Scegli il backup"),
@@ -189,7 +192,8 @@ T = {
     "Kaliber (Mehrzahl)": ("Calibres", "Calibres", "Calibri", "Kaliber"),
     "Kaliber bearbeiten": ("Edit calibre", "Modifier le calibre", "Modifica calibro"),
     "Kaliber suchen": ("Search calibres", "Rechercher un calibre", "Cerca calibro"),
-    "Kaliber wählen": ("Choose calibres", "Choisir les calibres", "Scegli i calibri"),
+    "Kaliber hinzufügen": ("Add calibre", "Ajouter un calibre", "Aggiungi calibro"),
+    "Kaliber wählen": ("Choose calibre", "Choisir un calibre", "Scegli un calibro"),
     "Katalog": ("Catalogue", "Catalogue", "Catalogo"),
     "Ein Kaliber aus dem Katalog gehört zu deinen, sobald du es wählst. Seltene zeigt erst die Suche.": (
         "A calibre from the catalogue becomes yours as soon as you choose it. Rare ones appear only in the search.",

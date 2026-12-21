@@ -219,10 +219,8 @@ final class ShootingEventTests: ModelTestCase {
         let pistol = Weapon(name: "P210"); context.insert(pistol)
         let range = ShootingRange(name: "Albisgüetli"); context.insert(range)
         let event = ShootingEvent(date: day(6), name: "Knabenschiessen", range: range); context.insert(event)
-        // As a version 2 backup has it: the weather on the event. Restoring moves it to the Stiche.
-        event.weather = WeatherRecord()
-        addStich(to: event, stgw, shots: 18, stich: "Sektionsstich")
-        addStich(to: event, pistol, shots: 10, stich: "Kunststich")
+        addStich(to: event, stgw, shots: 18, stich: "Sektionsstich").weather = WeatherRecord()
+        addStich(to: event, pistol, shots: 10, stich: "Kunststich").weather = WeatherRecord()
         addEntry(stgw, on: day(8), shots: 30)
         try context.save()
 
@@ -237,7 +235,6 @@ final class ShootingEventTests: ModelTestCase {
         let restored = try XCTUnwrap(events.first { $0.name == "Knabenschiessen" })
         XCTAssertEqual(restored.id, event.id)
         XCTAssertEqual(restored.range?.name, "Albisgüetli")
-        XCTAssertNil(restored.weather)
         XCTAssertTrue(restored.sortedEntries.allSatisfy { $0.weather == WeatherRecord() })
         XCTAssertEqual(Set(restored.sortedEntries.map(\.stich)), ["Sektionsstich", "Kunststich"])
         XCTAssertEqual(Set(restored.sortedEntries.compactMap(\.weapon?.name)), ["Stgw 90", "P210"])
@@ -245,18 +242,31 @@ final class ShootingEventTests: ModelTestCase {
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<Entry>()), 3)
     }
 
-    func testBackupWithoutEventsGivesEachEntryItsOwn() throws {
+    func testEntryExportedWithoutItsEventGetsOneOfItsOwn() throws {
         let json = """
-        {"version":1,"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"weapons":[],"ammunition":[],"ranges":[],
+        {"version":3,"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"weapons":[],"ammunition":[],"ranges":[],
          "maintenance":[],
-         "entries":[{"id":"6A1C5E3E-0000-4000-8000-000000000002","date":"2026-01-01T12:00:00Z","event":"Training",
+         "entries":[{"id":"6A1C5E3E-0000-4000-8000-000000000002","date":"2026-01-01T12:00:00Z",
                      "shotCount":10,"result":"","notes":"","photos":[]},
-                    {"id":"6A1C5E3E-0000-4000-8000-000000000003","date":"2026-01-01T12:00:00Z","event":"Training",
+                    {"id":"6A1C5E3E-0000-4000-8000-000000000003","date":"2026-01-01T12:00:00Z",
                      "shotCount":20,"result":"","notes":"","photos":[]}]}
         """
         try Backup.restore(from: Data(json.utf8), into: context)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<ShootingEvent>()), 2)
-        XCTAssertTrue(try context.fetch(FetchDescriptor<Entry>()).allSatisfy { $0.eventName == "Training" })
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Entry>()).allSatisfy { $0.shootingEvent != nil })
+    }
+
+    /// Versions 1 and 2 came from test builds before 2026-11-10; nothing converts them before the release (Raven 2026-12-21).
+    func testOlderBackupVersionsAreRefused() {
+        for version in 1..<Backup.oldestVersion {
+            let json = """
+            {"version":\(version),"exportedAt":"2026-01-01T00:00:00Z","calibers":[],"weapons":[],
+             "ammunition":[],"ranges":[],"maintenance":[],"entries":[]}
+            """
+            XCTAssertThrowsError(try Backup.restore(from: Data(json.utf8), into: context), "version \(version)") { error in
+                XCTAssertEqual(error.localizedDescription, "Backup stammt aus einer zu alten Testversion der App.".loc)
+            }
+        }
     }
 
     func testNewerBackupVersionIsRefused() {

@@ -45,15 +45,10 @@ final class SportFeaturesTests: ModelTestCase {
         XCTAssertEqual(SportFeatures.stored(in: defaults), .all)
     }
 
-    /// Until 2026-11-09 one switch (bit 1) covered diopter, ring and iris: it switches all three on, once.
-    func testTheOldSightSwitchBecomesThreeSwitches() {
+    /// Bit 1 was one switch for diopter, ring and iris until 2026-11-09; nothing converts it before the release.
+    func testTheOldSightBitSwitchesNothingOn() {
         defaults.set(0b0010, forKey: SportFeatures.key)
-        XCTAssertEqual(SportFeatures.stored(in: defaults), [.diopter, .ring, .iris])
-        var features = SportFeatures(rawValue: 0b0010) // as @AppStorage reads it
-        XCTAssertEqual(features, .sight)
-        features.set(.ring, false)
-        XCTAssertEqual(SportFeatures(rawValue: features.rawValue), [.diopter, .iris], "the old bit is gone, so ring stays off")
-        XCTAssertEqual(SportFeatures.each.count, 6)
+        XCTAssertEqual(SportFeatures.stored(in: defaults), [])
     }
 
     func testEachFeatureHasItsOwnBitTitleAndIcon() {

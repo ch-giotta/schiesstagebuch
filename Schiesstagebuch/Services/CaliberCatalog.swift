@@ -30,7 +30,8 @@ enum CaliberCatalog {
         /// "steel" for the steel head of a hybrid case (.277 SIG Fury); nil for brass.
         let headMaterial: String?
         /// "steel" for a steel-capped nose, "cupronickel" for a silver jacket, "lead" for a bare lead
-        /// bullet; nil means a copper-coloured jacket.
+        /// bullet, "plastic" for an airsoft BB or a marking bullet (9 mm FX), "rubber" for a rubber ball (10x22 mm T);
+        /// nil means a copper-coloured jacket.
         let bulletMaterial: String?
         /// "copper", "steel" (lacquered), "nickel", "paper" or "hybrid" (brass body, steel head) where the case is not brass.
         let caseMaterial: String?
@@ -54,16 +55,22 @@ enum CaliberCatalog {
         let kind: String
         /// Shared by cartridges with identical measurements (e.g. .308 Win / 7.62 NATO); nil when alone.
         let dimensionGroup: String?
+        /// The old makers' case numbers («DWM 480C», «GR 927»; calibre-data [case_numbers]), which the search finds
+        /// only with the maker in front; nil for most calibres.
+        let caseNumbers: [String]?
         /// calibre-data: no longer in regular factory production (surplus, boutique loads, reloading).
         let obsolete: Bool?
         /// calibre-data: unlikely to be found; the pickers keep it behind the search (Raven, 2026-11-12).
         let rare: Bool?
         /// A blank without a bullet (calibre-data's is_blank); absent for every other calibre.
         let blank: Bool?
+        /// A blank whose case holds shot (the .22 Long Shot, the Flobert à plombs rounds; calibre-data SHOT_LOADS):
+        /// drawn as a blank, found by the shot words; absent for every other calibre.
+        let shotLoad: Bool?
         let outline: Outline
 
-        /// The words of its type, by calibre-data's kind, or "blank" for a blank of any kind.
-        var typeKey: String? { Self.typeKey(blank == true ? "blank" : kind) }
+        /// The words of its type, by calibre-data's kind, "shot" for a shot load too, or "blank" for any other blank.
+        var typeKey: String? { Self.typeKey(shotLoad == true ? "shot" : blank == true ? "blank" : kind) }
 
         /// German words of a type of round, used as localization key: its translations list the same words
         /// (Kaliberfinder's `Cartridge.groupWordsKey`).
@@ -111,6 +118,28 @@ enum CaliberCatalog {
         uniquingKeysWith: { a, _ in a })
 
     static func searchKeys(id: String) -> [String] { keysByID[id] ?? [] }
+
+    /// Each calibre's case numbers as `caseNumberKey`s, for the calibre search; none for most calibres.
+    private static let caseNumberKeysByID = Dictionary(
+        items.compactMap { item in item.caseNumbers.map { (item.id, $0.map(caseNumberKey)) } },
+        uniquingKeysWith: { a, _ in a })
+
+    static func caseNumberKeys(id: String) -> [String] { caseNumberKeysByID[id] ?? [] }
+
+    /// A case number or a query for one, letters and digits only: «DWM 480 C» is "dwm480c".
+    static func caseNumberKey(_ s: String) -> String {
+        String(s.lowercased().filter { $0.isLetter || $0.isNumber })
+    }
+
+    /// Whether `query` names one of `keys` (`caseNumberKey`s) from its maker on: «DWM 480» or «gr927» find
+    /// DWM 480C or GR 927, a number or a maker alone («480», «38», «GR») finds none, so the case numbers add
+    /// nothing to an ordinary search.
+    static func findsCaseNumber(_ query: String, in keys: [String]) -> Bool {
+        guard !keys.isEmpty else { return false }
+        let key = caseNumberKey(query)
+        guard key.first?.isLetter == true, key.contains(where: \.isNumber) else { return false }
+        return keys.contains { $0.hasPrefix(key) }
+    }
 
     /// The words of each calibre's type («Platzpatrone», «blank», …), normalised; none for an ordinary cartridge.
     private static let typeKeysByID = Dictionary(

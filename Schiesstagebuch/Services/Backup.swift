@@ -24,6 +24,9 @@ struct BackupDocument: FileDocument {
 enum Backup {
     /// 2: events (Anlass, range) hold the entries, one per Stich. 3: the weather is on the entry again.
     static let currentVersion = 3
+    /// Older backups are refused: until the release nothing converts data of earlier test versions
+    /// (Raven 2026-12-21).
+    static let oldestVersion = 3
 
     struct File: Codable {
         var version: Int
@@ -38,9 +41,7 @@ enum Backup {
         var lots: [LotDTO]?
         /// Optional so backups from before the licence card still load.
         var licenceCards: [LicenceCardDTO]?
-        /// Optional so backups from before barrels still load.
         var barrels: [BarrelDTO]?
-        /// Version 2 and later; in version 1 every entry carried its own date, Anlass, range and weather.
         var events: [EventDTO]?
         /// Optional so backups from before targets still load.
         var targets: [TargetDTO]?
@@ -56,8 +57,6 @@ enum Backup {
     struct WeaponDTO: Codable {
         var id: UUID; var name: String; var isArchived: Bool; var category: String?
         var createdAt: Date?
-        /// Only in backups from before barrels: each calibre becomes a barrel on restore.
-        var caliberIDs: [UUID]?; var defaultCaliberID: UUID?
         var cleaningIntervalShots: Int; var cleaningIntervalDays: Int
         var serviceIntervalShots: Int; var serviceIntervalDays: Int
         var diopterMode: String?
@@ -93,8 +92,6 @@ enum Backup {
     struct MaintenanceDTO: Codable { var id: UUID; var weaponID: UUID?; var kind: String; var date: Date; var notes: String }
     struct EventDTO: Codable {
         var id: UUID; var date: Date; var name: String; var rangeID: UUID?
-        /// Version 2 only; restoring carries it to the Stiche.
-        var weather: WeatherRecord?
         var createdAt: Date
         /// Optional so backups from before scoring systems still load (point scoring).
         var scoringSystem: String?; var ipscDivision: String?; var ipscPowerFactor: String?
@@ -106,9 +103,6 @@ enum Backup {
         var position: String?
         /// Ablösung, Scheibe and time of day; nil when not entered.
         var relay: String?; var targetNumber: String?; var time: Date?
-        /// Version 1 only: what the event holds now.
-        var event: String?; var rangeID: UUID?
-        /// Not in version 2, which kept the weather on the event.
         var weather: WeatherRecord?
         var weaponID: UUID?; var caliberID: UUID?; var ammunitionID: UUID?
         var lotID: UUID?
@@ -120,8 +114,6 @@ enum Backup {
         var sighterValuesText: String?
         var passeTotals: [PasseTotal]?
         var filterColor: String?; var secondFilterColor: String?; var ringSize: Double?; var irisSize: Double?
-        /// Backups from before 2026-11-10: a lens value, not restored.
-        var diopter: Double?
         /// Clicks turned during the Stich, up and right (negative: down and left).
         var diopterUp: Int?; var diopterRight: Int?
         var bipodLength: Double?
@@ -161,7 +153,6 @@ enum Backup {
             },
             weapons: try all(Weapon.self, context).map {
                 .init(id: $0.id, name: $0.name, isArchived: $0.isArchived, category: $0.categoryRaw, createdAt: $0.createdAt,
-                      caliberIDs: nil, defaultCaliberID: nil,
                       cleaningIntervalShots: $0.cleaningIntervalShots, cleaningIntervalDays: $0.cleaningIntervalDays,
                       serviceIntervalShots: $0.serviceIntervalShots, serviceIntervalDays: $0.serviceIntervalDays,
                       diopterMode: $0.diopterModeRaw, serialNumber: $0.serialNumber,
@@ -208,7 +199,7 @@ enum Backup {
                       expectedLifeShots: $0.expectedLifeShots, notes: $0.notes, createdAt: $0.createdAt)
             },
             events: try all(ShootingEvent.self, context).map {
-                .init(id: $0.id, date: $0.date, name: $0.name, rangeID: $0.range?.id, weather: $0.weather, createdAt: $0.createdAt,
+                .init(id: $0.id, date: $0.date, name: $0.name, rangeID: $0.range?.id, createdAt: $0.createdAt,
                       scoringSystem: $0.scoringSystemRaw, ipscDivision: $0.ipscDivision, ipscPowerFactor: $0.ipscPowerFactorRaw)
             },
             targets: try all(ShootingTarget.self, context).map(TargetDTO.init),
@@ -284,20 +275,6 @@ enum Backup {
         return barrels
     }
 
-    /// Backups from before barrels list calibres on the weapon: each becomes a barrel, the
-    /// default calibre's barrel the default one.
-    private static func restoreOldWeaponCalibers(_ dtos: [WeaponDTO], weapons: [UUID: Weapon], calibers: [UUID: Caliber],
-                                                 into context: ModelContext) {
-        for d in dtos {
-            guard let w = weapons[d.id], let ids = d.caliberIDs else { continue }
-            for c in ids.compactMap({ calibers[$0] }) { w.ensureBarrel(for: c, in: context) }
-            if let def = d.defaultCaliberID.flatMap({ calibers[$0] }),
-               let barrel = w.sortedBarrels.first(where: { ($0.calibers ?? []).contains(def) }) {
-                w.makeDefault(barrel)
-            }
-        }
-    }
-
     private static func restoreMaintenance(_ dtos: [MaintenanceDTO], weapons: [UUID: Weapon],
                                            into context: ModelContext) throws {
         let existing = Set(try all(MaintenanceRecord.self, context).map(\.id))
@@ -314,7 +291,7 @@ enum Backup {
         var events = byID(try all(ShootingEvent.self, context))
         for d in dtos where events[d.id] == nil {
             let event = ShootingEvent(date: d.date, name: d.name); event.id = d.id
-            event.weather = d.weather; event.createdAt = d.createdAt
+            event.createdAt = d.createdAt
             event.scoringSystem = d.scoringSystem.flatMap(ScoringSystem.init(rawValue:)) ?? .rings
             event.setIPSC(division: d.ipscDivision ?? "",
                           powerFactor: d.ipscPowerFactor.flatMap(IPSCPowerFactor.init(rawValue:)) ?? .minor)
@@ -324,10 +301,10 @@ enum Backup {
         return events
     }
 
-    /// Version 1 backups had no events: each entry becomes an event of its own.
-    private static func versionOneEvent(of d: EntryDTO, ranges: [UUID: ShootingRange], into context: ModelContext) -> ShootingEvent {
-        let event = ShootingEvent(date: d.date, name: d.event ?? "")
-        context.insert(event); event.range = d.rangeID.flatMap { ranges[$0] }
+    /// An entry exported without its event (one still syncing) gets an event of its own.
+    private static func ownEvent(of d: EntryDTO, into context: ModelContext) -> ShootingEvent {
+        let event = ShootingEvent(date: d.date)
+        context.insert(event)
         return event
     }
 
@@ -400,6 +377,9 @@ enum Backup {
         guard file.version <= currentVersion else {
             throw CocoaError(.fileReadUnsupportedScheme, userInfo: [NSLocalizedDescriptionKey: "Backup stammt aus einer neueren App-Version.".loc])
         }
+        guard file.version >= oldestVersion else {
+            throw CocoaError(.fileReadUnsupportedScheme, userInfo: [NSLocalizedDescriptionKey: "Backup stammt aus einer zu alten Testversion der App.".loc])
+        }
         return file
     }
 
@@ -441,7 +421,6 @@ enum Backup {
         try restoreMaintenance(file.maintenance, weapons: weapons, into: context)
         try restoreLicenceCards(file.licenceCards ?? [], into: context)
         let barrels = try restoreBarrels(file.barrels ?? [], weapons: weapons, calibers: caliberMap, into: context)
-        restoreOldWeaponCalibers(file.weapons, weapons: weapons, calibers: caliberMap, into: context)
 
         let events = try restoreEvents(file.events ?? [], ranges: ranges, into: context), targets = try restoreTargets(file.targets ?? [], into: context)
 
@@ -461,7 +440,7 @@ enum Backup {
             e.importKey = d.importKey ?? ""
             if let created = d.createdAt { e.createdAt = created }
             context.insert(e)
-            (d.eventID.flatMap { events[$0] } ?? versionOneEvent(of: d, ranges: ranges, into: context)).add(e)
+            (d.eventID.flatMap { events[$0] } ?? ownEvent(of: d, into: context)).add(e)
             e.lot = d.lotID.flatMap { lots[$0] }
             e.barrel = d.barrelID.flatMap { barrels[$0] }; e.target = d.targetID.flatMap { targets[$0] }
             e.sighterCount = d.sighterCount; e.maxPoints = d.maxPoints
@@ -474,7 +453,6 @@ enum Backup {
             e.photos = d.photos.prefix(Limits.maxPhotos).enumerated().map { EntryPhoto(imageData: $1, position: $0) }
             added += 1
         }
-        WeatherRecord.moveToStiche(in: context) // version 2 backups kept the weather on the event
         try context.save()
         weapons.values.forEach { MaintenanceNotifier.refresh($0) }
         let skipped = file.entries.count - added
