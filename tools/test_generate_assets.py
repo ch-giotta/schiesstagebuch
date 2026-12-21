@@ -192,7 +192,20 @@ class CatalogueOnlyDataTests(unittest.TestCase):
                          {"Randfeuer", "Kurzwaffe", "Langwaffe", "Schwarzpulver", "Flinte", "Luftdruck"})
         self.assertTrue(COLOUR_CODES and FIRED_BY)
         self.assertEqual(set().union(*calibers), {"id", "name", "category", "kind", "aliases", "displayAliases",
-                                                  "dimensionGroup", "outline", "obsolete", "rare", "blank"})
+                                                  "dimensionGroup", "outline", "obsolete", "rare", "blank"}
+                         | ({"caseNumbers"} if generate_assets.CASE_NUMBERS else set()))
+
+    def test_case_numbers_only_where_calibre_data_has_them(self):
+        """calibre-data's [case_numbers] reach the app for its search («DWM 480C»); a calibre without any gets no
+        key, so its entry stays as it was."""
+        saved = generate_assets.CASE_NUMBERS
+        try:
+            generate_assets.CASE_NUMBERS = {"9x19 mm": (("DWM 480C", "GR 927"), "book:krcma p. 214")}
+            by_name = {c["name"]: c for c in generate_assets.build()[0]}
+        finally:
+            generate_assets.CASE_NUMBERS = saved
+        self.assertEqual(by_name["9x19 mm"]["caseNumbers"], ["DWM 480C", "GR 927"])
+        self.assertNotIn("caseNumbers", by_name[".308 Winchester"])
 
     def test_obsolete_and_rare_are_flagged(self):
         """calibre-data #114: `obsolete` and `rare` (cartridges.tags) go into the JSON so the app can keep
