@@ -95,10 +95,24 @@ final class PRScreensTests: XCTestCase {
                 if open(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Kaliber")).firstMatch) {
                     snap("07b-Lauf-bearbeiten")
                     // The picker: same-measurement calibres on top, the user's and the catalogue below.
-                    // A tap adds one calibre and returns to the barrel.
                     if open(app.buttons["chooseCalibers"].firstMatch) {
                         snap("07bb-Kaliber-waehlen")
                         app.buttons["cancelCaliberPicker"].firstMatch.tap()
+                    }
+                    // One calibre per visit: search, tap, and the list closes with it on the barrel. 9x19 mm
+                    // already has a record (the pistol's), so no new calibre shows up in later stops.
+                    if open(app.buttons["chooseCalibers"].firstMatch) {
+                        let search = app.searchFields.firstMatch
+                        if search.waitForExistence(timeout: 5) {
+                            search.tap()
+                            search.typeText("9x19\n") // return hides the keyboard
+                        }
+                        if open(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "9x19 mm")).firstMatch) {
+                            XCTAssertTrue(app.buttons["cancelCaliberPicker"].waitForNonExistence(timeout: 5),
+                                          "The calibre list stayed open after a pick")
+                            XCTAssertTrue(app.staticTexts["9x19 mm"].waitForExistence(timeout: 5), "9x19 mm not on the barrel")
+                            snap("07bc-Lauf-Kaliber-hinzugefuegt")
+                        }
                     }
                     app.buttons["Abbrechen"].firstMatch.tap()
                 }
