@@ -44,7 +44,9 @@ final class EditorPickerUITests: XCTestCase {
         probe.typeText("3")
         editor.buttons["Sichern"].tap()
         XCTAssertTrue(app.staticTexts["Probe"].waitForExistence(timeout: 5), "No split on the entry")
-        XCTAssertTrue(app.staticTexts["3"].exists && app.staticTexts["18"].exists, "3 Probe and 18 Wertung after the edit")
+        // The values can come a moment after the labels while the screen redraws; separate checks say which one is missing.
+        XCTAssertTrue(app.staticTexts["3"].waitForExistence(timeout: 3), "No 3 Probe after the edit")
+        XCTAssertTrue(app.staticTexts["18"].waitForExistence(timeout: 3), "No 18 Wertung after the edit")
 
         // Open the editor again and save without a change: the split must stay.
         app.buttons["Bearbeiten"].firstMatch.tap()
