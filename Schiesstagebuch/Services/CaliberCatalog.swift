@@ -30,7 +30,8 @@ enum CaliberCatalog {
         /// "steel" for the steel head of a hybrid case (.277 SIG Fury); nil for brass.
         let headMaterial: String?
         /// "steel" for a steel-capped nose, "cupronickel" for a silver jacket, "lead" for a bare lead
-        /// bullet; nil means a copper-coloured jacket.
+        /// bullet, "plastic" for an airsoft BB or a marking bullet (9 mm FX), "rubber" for a rubber ball (10x22 mm T);
+        /// nil means a copper-coloured jacket.
         let bulletMaterial: String?
         /// "copper", "steel" (lacquered), "nickel", "paper" or "hybrid" (brass body, steel head) where the case is not brass.
         let caseMaterial: String?
@@ -63,10 +64,13 @@ enum CaliberCatalog {
         let rare: Bool?
         /// A blank without a bullet (calibre-data's is_blank); absent for every other calibre.
         let blank: Bool?
+        /// A blank whose case holds shot (the .22 Long Shot, the Flobert à plombs rounds; calibre-data SHOT_LOADS):
+        /// drawn as a blank, found by the shot words; absent for every other calibre.
+        let shotLoad: Bool?
         let outline: Outline
 
-        /// The words of its type, by calibre-data's kind, or "blank" for a blank of any kind.
-        var typeKey: String? { Self.typeKey(blank == true ? "blank" : kind) }
+        /// The words of its type, by calibre-data's kind, "shot" for a shot load too, or "blank" for any other blank.
+        var typeKey: String? { Self.typeKey(shotLoad == true ? "shot" : blank == true ? "blank" : kind) }
 
         /// German words of a type of round, used as localization key: its translations list the same words
         /// (Kaliberfinder's `Cartridge.groupWordsKey`).
