@@ -23,11 +23,18 @@ final class ManufacturerSuggestionsTests: XCTestCase {
     }
 
     func testUsedMakersComeFirstAndAreNotRepeated() {
-        let used = ["Hausmarke", "hämmerli", "", "Hausmarke"]
+        let used = ["Hausmarke", "Hämmerli", "", "Hausmarke"]
         let got = Manufacturers.suggestions(for: "ha", used: used)
-        XCTAssertEqual(Array(got.prefix(2)), ["Hausmarke", "hämmerli"])
-        XCTAssertFalse(got.contains("Hämmerli"), "the user's own spelling replaces the built-in one")
+        XCTAssertEqual(Array(got.prefix(2)), ["Hausmarke", "Hämmerli"])
+        XCTAssertEqual(got.filter { $0 == "Hämmerli" }.count, 1)
         XCTAssertTrue(got.contains("Haenel"))
+    }
+
+    func testBuiltInSpellingReplacesAUsedVariant() {
+        let got = Manufacturers.suggestions(for: "ha", used: ["hammerli"])
+        XCTAssertEqual(got.first, "Hämmerli")
+        XCTAssertFalse(got.contains("hammerli"))
+        XCTAssertEqual(Manufacturers.suggestions(for: "hammerli", used: ["hammerli"]), ["Hämmerli"])
     }
 
     func testFullyTypedMakerIsNotSuggested() {
@@ -55,8 +62,11 @@ final class ManufacturerSuggestionsTests: XCTestCase {
         XCTAssertNil(Manufacturers.label("SIG Sauer", name: "SIG P210"))
         XCTAssertNil(Manufacturers.label("Hämmerli", name: "Hammerli 280"))
         XCTAssertNil(Manufacturers.label("Smith & Wesson", name: "smith & wesson 686"))
-        // Only a whole word counts: «Sigma» is no «SIG».
+        XCTAssertNil(Manufacturers.label("CZ", name: "CZ75 SP-01"))
+        XCTAssertNil(Manufacturers.label("B&T", name: "B&T APC9"))
+        // Only a whole word or one with a number glued on counts: «Sigma» is no «SIG».
         XCTAssertEqual(Manufacturers.label("SIG", name: "Sigma 9"), "SIG")
+        XCTAssertEqual(Manufacturers.label("B&T", name: "Benelli B 76"), "B&T")
     }
 
     func testModelPlaceholderIsTranslated() throws {

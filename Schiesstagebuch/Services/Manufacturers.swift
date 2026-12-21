@@ -20,25 +20,36 @@ enum Manufacturers {
     ]
 
     /// Makers already used come first (most often used first), then built-in ones not used yet.
+    /// A used spelling that only differs from a built-in one by case or accents («hammerli») gives way
+    /// to the built-in spelling («Hämmerli»).
     static func suggestions(for query: String, used: [String], limit: Int = defaultLimit) -> [String] {
         let farPast = Date.distantPast
-        let mine = EventSuggestions.suggestions(for: query, in: used.map { (event: $0, date: farPast) }, limit: limit, exactOnly: true)
-        let taken = Set((mine + used).map(fold))
+        let builtIn = Dictionary(known.map { (fold($0), $0) }, uniquingKeysWith: { a, _ in a })
+        let usedSpelled = used.map { builtIn[fold($0)] ?? $0 }
+        let mine = EventSuggestions.suggestions(for: query, in: usedSpelled.map { (event: $0, date: farPast) },
+                                                limit: limit, exactOnly: true)
+        let taken = Set(usedSpelled.map(fold))
         let others = EventSuggestions.suggestions(for: query, in: known.filter { !taken.contains(fold($0)) }
                                                     .map { (event: $0, date: farPast) }, limit: limit, exactOnly: true)
         return Array((mine + others).prefix(limit))
     }
 
     /// The manufacturer to show above the firearm's name, or nil when there is none or the name already
-    /// names it: "SIG P210" says enough without «SIG Sauer» above it.
+    /// names it: "SIG P210" or "CZ75" say enough without «SIG Sauer» or «CZ» above them.
     static func label(_ manufacturer: String, name: String) -> String? {
         let maker = manufacturer.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let first = words(maker).first else { return nil }
-        return words(name).contains(first) ? nil : maker
+        let named = words(name).contains { word in
+            // The word itself, or with a model number glued on ("CZ75"), but not «Sigma» for «SIG».
+            word == first || (word.hasPrefix(first) && word.dropFirst(first.count).first?.isNumber == true)
+        }
+        return named ? nil : maker
     }
 
+    /// Words split at spaces, without punctuation: "B&T APC9" is "bt", "apc9".
     private static func words(_ s: String) -> [String] {
-        fold(s).split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        fold(s).split(whereSeparator: \.isWhitespace).map { String($0.filter { $0.isLetter || $0.isNumber }) }
+            .filter { !$0.isEmpty }
     }
 
     private static func fold(_ s: String) -> String {

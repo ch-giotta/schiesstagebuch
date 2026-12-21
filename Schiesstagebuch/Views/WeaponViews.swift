@@ -243,6 +243,7 @@ struct WeaponEditorView: View {
     @State private var name = ""
     @State private var manufacturer = ""
     @FocusState private var manufacturerFocused: Bool
+    @FocusState private var nameFocused: Bool
     @State private var serialNumber = ""
     @State private var extraSerials: [PartSerial] = []
     @State private var purchaseDate: Date?
@@ -289,9 +290,10 @@ struct WeaponEditorView: View {
                         .autocorrectionDisabled()
                         .focused($manufacturerFocused)
                     ForEach(manufacturerSuggestions, id: \.self) { s in
-                        Button(s) { manufacturer = s; manufacturerFocused = false }
+                        Button(s) { manufacturer = s; nameFocused = true }
                     }
                     TextField("Modell, z. B. P210", text: $name)
+                        .focused($nameFocused)
                     // The picker shows the chosen row (icon and name) itself; an icon in the label doubled it.
                     Picker("Kategorie", selection: $category) {
                         ForEach(WeaponCategory.allCases) { c in
