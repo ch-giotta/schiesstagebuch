@@ -8219,6 +8219,29 @@
         }
       }
     },
+    "Modell, z. B. P210": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model, e.g. P210"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle, p. ex. P210"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello, ad es. P210"
+          }
+        }
+      }
+    },
     "Monat": {
       "extractionState": "manual",
       "localizations": {
@@ -8537,29 +8560,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nome, ad es. Albisgüetli"
-          }
-        }
-      }
-    },
-    "Name, z. B. SIG P210": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name, e.g. SIG P210"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nom, p. ex. SIG P210"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome, ad es. SIG P210"
           }
         }
       }
