@@ -107,7 +107,7 @@ extension Weapon {
         return (barrels ?? []).sorted { key($0) < key($1) }
     }
 
-    /// True when the firearm has more than one barrel, so the UI shows per-barrel detail.
+    /// True when the firearm has more than one barrel: only then can one be deleted or made the default.
     var hasSeveralBarrels: Bool { (barrels ?? []).count > 1 }
 
     /// Barrels fitted on that day, whatever their calibre.
