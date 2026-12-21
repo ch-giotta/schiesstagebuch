@@ -367,7 +367,7 @@ struct WeaponEditorView: View {
         }
     }
 
-    /// A new weapon starts with one barrel: its calibres and optional number.
+    /// A new weapon starts with one barrel: its calibres and optional number, under «Läufe» as later.
     private var firstBarrelSection: some View {
         Section {
             Button { choosingCalibers = true } label: {
@@ -376,38 +376,20 @@ struct WeaponEditorView: View {
             SelectedCaliberRows(selection: $calibers)
             SerialField(title: "Seriennummer Lauf (optional)", text: $barrelSerial)
         } header: {
-            Text("Kaliber")
+            Text("Läufe")
         } footer: {
             Text("Mindestens ein Kaliber. Wechselläufe fügst du nach dem Sichern hinzu.")
         }
     }
 
-    /// Barrels of an existing weapon; changes there are saved right away. With a single barrel
-    /// (e.g. a revolver) it reads as the weapon's calibres, and barrel details stay out of sight.
-    @ViewBuilder
+    /// Barrels of an existing weapon, also a single one (Raven 2026-12-21: hiding it was irritating);
+    /// changes there are saved right away.
     private func barrelsSection(_ weapon: Weapon) -> some View {
-        if !weapon.hasSeveralBarrels, let only = weapon.sortedBarrels.first {
-            Section {
-                Button { editingBarrel = only } label: {
-                    LabeledContent("Kaliber", value: only.caliberSummary.isEmpty ? "Wählen".loc : only.caliberSummary)
-                }
-                .foregroundStyle(.primary)
-                Button { addingBarrel = true } label: { Label("Lauf hinzufügen", systemImage: "plus") }
-            } header: {
-                Text("Kaliber")
-            } footer: {
-                Text("Weitere Läufe nur für Wechselläufe oder nach einem Laufwechsel. Dann zählt die App die Schüsse auch pro Lauf.")
-            }
-        } else {
-            severalBarrelsSection(weapon)
-        }
-    }
-
-    private func severalBarrelsSection(_ weapon: Weapon) -> some View {
         Section {
             ForEach(weapon.sortedBarrels) { b in
                 Button { editingBarrel = b } label: { BarrelRow(barrel: b) }
                     .foregroundStyle(.primary)
+                    .accessibilityIdentifier("barrelRow")
                     .barrelSwipeToDelete(b, of: weapon) { swipedBarrel = $0 }
             }
             Button { addingBarrel = true } label: { Label("Lauf hinzufügen", systemImage: "plus") }

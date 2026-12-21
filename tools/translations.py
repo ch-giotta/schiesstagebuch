@@ -687,10 +687,6 @@ T = {
         "At least one calibre. Add swappable barrels after saving.",
         "Au moins un calibre. Ajoute les canons interchangeables après l'enregistrement.",
         "Almeno un calibro. Aggiungi le canne intercambiabili dopo il salvataggio."),
-    "Weitere Läufe nur für Wechselläufe oder nach einem Laufwechsel. Dann zählt die App die Schüsse auch pro Lauf.": (
-        "Add barrels only for swappable barrels or after a barrel replacement. The app then also counts shots per barrel.",
-        "N'ajoute des canons que pour des canons interchangeables ou après un changement de canon. L'app compte alors aussi les coups par canon.",
-        "Aggiungi canne solo se intercambiabili o dopo una sostituzione. L'app conta allora anche i colpi per canna."),
     "Nummer": ("Number", "Numéro", "Numero"),
     "Seriennummer Lauf (optional)": ("Barrel serial number (optional)", "Numéro de série du canon (facultatif)", "Numero di serie della canna (facoltativo)"),
     "Nummer fehlt.": ("Number missing.", "Numéro manquant.", "Numero mancante."),
