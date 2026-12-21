@@ -136,12 +136,10 @@ final class ShootingEventTests: ModelTestCase {
         let items = JournalItem.group([b, a, single, lone])
         XCTAssertEqual(items.count, 3)
         XCTAssertEqual(items[0].entries, [a, b], "Stiche in the order they were added")
-        XCTAssertFalse(items[0].isSingle)
         XCTAssertEqual(items[0].totalShots, 30)
-        XCTAssertTrue(items[1].isSingle)
         XCTAssertEqual(items[1].entries, [single])
+        XCTAssertNotNil(items[1].event, "a single Stich is still its Anlass's row")
         XCTAssertNil(items[2].event, "an entry without event still gets a row")
-        XCTAssertTrue(items[2].isSingle)
     }
 
     func testEventWithoutStichGetsARowByDate() {
@@ -156,7 +154,6 @@ final class ShootingEventTests: ModelTestCase {
         XCTAssertEqual(items.map(\.date), [day(8), day(6), day(4), day(2)], "newest first, empty events among the rest")
         XCTAssertEqual(items[1].event, planned)
         XCTAssertTrue(items[1].entries.isEmpty)
-        XCTAssertFalse(items[1].isSingle, "shown as an Anlass, which opens its list of Stiche")
         XCTAssertEqual(items[1].totalShots, 0)
         XCTAssertEqual(JournalItem.group([b, a]).count, 2, "nothing changes without empty events")
 
@@ -173,7 +170,6 @@ final class ShootingEventTests: ModelTestCase {
         addStich(to: event, nil, shots: 20)
         let items = JournalItem.group([a])
         XCTAssertEqual(items.count, 1)
-        XCTAssertFalse(items[0].isSingle, "the row opens the event, which has two Stiche")
         XCTAssertEqual(items[0].totalShots, 10, "only the matching Stich counts")
     }
 
