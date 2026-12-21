@@ -156,10 +156,6 @@ extension Entry {
         return max(0, sighters)
     }
 
-    /// The position statistics count this Stich in: the one entered, else the weapon type's usual one,
-    /// so Stiche saved before positions were recorded stay with the later ones.
-    var statsPosition: ShootingPosition? { position ?? weapon?.category.defaultPosition }
-
     /// The sighters' values, when they were entered shot by shot.
     var sighterValues: [Double] { Score.parseShots(sighterValuesText) }
 }
@@ -210,7 +206,7 @@ extension Sequence where Element == Entry {
     var lotComparisons: [LotComparison] {
         Dictionary(grouping: self, by: { $0.weapon?.persistentModelID }).values
             .compactMap { byWeapon -> LotComparison? in
-                let positions = Dictionary(grouping: byWeapon, by: \.statsPosition)
+                let positions = Dictionary(grouping: byWeapon, by: \.position)
                     .compactMap { position, entries -> PositionLots? in
                         let lots = entries.percentageByLot
                         return lots.isEmpty ? nil : PositionLots(position: position, lots: lots)
@@ -226,7 +222,7 @@ extension Sequence where Element == Entry {
     var percentageByPosition: [PositionResult] {
         var groups: [ShootingPosition?: [Double]] = [:]
         for entry in self {
-            if let p = entry.score.percentage { groups[entry.statsPosition, default: []].append(p) }
+            if let p = entry.score.percentage { groups[entry.position, default: []].append(p) }
         }
         return groups
             .compactMap { position, values in BoxStats(values).map { PositionResult(position: position, values: values.sorted(), stats: $0) } }

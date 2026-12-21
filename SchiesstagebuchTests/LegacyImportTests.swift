@@ -301,6 +301,16 @@ final class LegacyImportTests: ModelTestCase {
         XCTAssertEqual(entries.sighterShots + entries.scoredShots, entries.totalShots)
     }
 
+    func testImportedSticheGetTheFirearmTypesUsualPosition() async throws {
+        let plan = LegacyImport.plan(LegacyImport.parseTSV(realRows), context: context)
+        _ = try await LegacyImport.apply(plan, context: context, loadPhotos: false)
+        let entries = try context.fetch(FetchDescriptor<Entry>())
+        XCTAssertFalse(entries.isEmpty)
+        for e in entries {
+            XCTAssertEqual(e.position, e.weapon?.category.defaultPosition, "Schusszähler has no positions")
+        }
+    }
+
     private func row(_ shots: Int, _ result: String) -> LegacyImport.Row {
         LegacyImport.Row(date: day(1), range: "", event: "", weapon: "PE550", shots: shots, ammo: "GP90",
                          result: result, notes: "", pictures: [])

@@ -372,6 +372,8 @@ enum LegacyImport {
             let entry = Entry(date: row.date, weapon: weapon, caliber: cal, shotCount: row.shots, ammunition: ammo,
                               result: row.result, notes: row.notes)
             entry.importKey = row.key
+            // Schusszähler has no positions: the firearm type's usual one, as a new Stich starts with.
+            entry.position = weapon?.category.defaultPosition
             entry.createdAt = start.addingTimeInterval(Double(index) / 1000)   // keeps the file's order of Stiche
             if plan.splitSighters.contains(row.key), let sighters = plan.sighterSuggestions[row.key] {
                 entry.sighterCount = sighters
