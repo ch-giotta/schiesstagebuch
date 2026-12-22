@@ -371,7 +371,7 @@ final class BarrelTests: ModelTestCase {
         XCTAssertTrue(e.weapon?.extraSerials.isEmpty == true)
     }
 
-    func testCSVLeavesTheBarrelEmptyForASingleBarrel() throws {
+    func testCSVNamesTheBarrelAlsoForASingleOne() throws {
         barrel("Fest", nine)
         shoot(nine, on: day(1), shots: 10)
         try context.save()
@@ -379,7 +379,7 @@ final class BarrelTests: ModelTestCase {
         let lines = csv.components(separatedBy: "\r\n")
         let header = try XCTUnwrap(lines.first).components(separatedBy: ";")
         let index = try XCTUnwrap(header.firstIndex(of: "Lauf".loc))
-        XCTAssertEqual(lines[1].components(separatedBy: ";")[index], "", "a fixed barrel is not worth a column value")
+        XCTAssertEqual(lines[1].components(separatedBy: ";")[index], "Fest", "every firearm shows its barrel (Raven 2026-12-21)")
     }
 
     func testCSVHasTheBarrelColumn() throws {
@@ -446,13 +446,13 @@ final class BarrelTests: ModelTestCase {
     }
 
     /// The firearm's page and editor list every barrel, a plain single one too (Raven 2026-12-21),
-    /// but per-barrel figures and deleting a barrel still need a second one.
+    /// but deleting a barrel still needs a second one.
     func testASingleBarrelIsListedButNotDeletable() throws {
         let cal = Caliber(name: "7.5x55 mm Swiss", category: "Langwaffe"); context.insert(cal)
         let only = barrel("", cal)
         XCTAssertEqual(weapon.sortedBarrels, [only], "a plain single barrel is listed")
         XCTAssertEqual(only.displayName, "7.5x55 mm Swiss", "an unnamed barrel reads as its calibre")
-        XCTAssertFalse(weapon.hasSeveralBarrels, "no per-barrel figures, and the last barrel stays")
+        XCTAssertFalse(weapon.hasSeveralBarrels, "the last barrel stays")
         let second = barrel("Zweiter", cal)
         XCTAssertEqual(Set(weapon.sortedBarrels), [only, second])
         XCTAssertTrue(weapon.hasSeveralBarrels)
