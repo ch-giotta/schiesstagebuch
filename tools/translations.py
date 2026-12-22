@@ -277,7 +277,7 @@ T = {
     "Nach Schüssen": ("After shots", "Après coups", "Dopo colpi"),
     "Nach Tagen": ("After days", "Après jours", "Dopo giorni"),
     "Name, z. B. Albisgüetli": ("Name, e.g. Albisgüetli", "Nom, p. ex. Albisgüetli", "Nome, ad es. Albisgüetli"),
-    "Name, z. B. SIG P210": ("Name, e.g. SIG P210", "Nom, p. ex. SIG P210", "Nome, ad es. SIG P210"),
+    "Modell, z. B. P210": ("Model, e.g. P210", "Modèle, p. ex. P210", "Modello, ad es. P210"),
     "Hersteller": ("Manufacturer", "Fabricant", "Produttore"),
     "Hersteller (optional)": ("Manufacturer (optional)", "Fabricant (facultatif)", "Produttore (facoltativo)"),
     "Neue Munition": ("New ammunition", "Nouvelle munition", "Nuova munizione"),

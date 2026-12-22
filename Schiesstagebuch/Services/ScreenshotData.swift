@@ -32,12 +32,16 @@ enum ScreenshotData {
         let rifle = Weapon(name: "Stgw 90")
         rifle.category = .serviceRifle
         rifle.serialNumber = "A 123456"
+        rifle.manufacturer = "SIG"
         let pistol = Weapon(name: "SIG P226")
         pistol.category = .pistol
+        // Not shown above «SIG P226» in the list: the name already says it.
+        pistol.manufacturer = "SIG Sauer"
         // A day interval and no cleaning recorded yet: the pistol's page says when the days start to count.
         pistol.cleaningIntervalDays = 30
         let carbine = Weapon(name: "K31")
         carbine.category = .serviceCarbine
+        carbine.manufacturer = "Eidgenössische Waffenfabrik Bern"
         let ammo = Ammunition(name: "GP 11", caliber: gp11)
         context.insert(range)
         context.insert(rifle)

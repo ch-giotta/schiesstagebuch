@@ -60,6 +60,9 @@ struct WeaponRow: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 4) {
+            if let maker = Manufacturers.label(weapon.manufacturer, name: weapon.name) {
+                Text(maker).font(.caption).foregroundStyle(.secondary)
+            }
             HStack {
                 Text(weapon.name).font(.headline)
                 if weapon.isArchived {
@@ -235,9 +238,12 @@ struct WeaponEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Caliber.name) private var allCalibers: [Caliber]
+    @Query private var allWeapons: [Weapon]
 
     @State private var name = ""
     @State private var manufacturer = ""
+    @FocusState private var manufacturerFocused: Bool
+    @FocusState private var nameFocused: Bool
     @State private var serialNumber = ""
     @State private var extraSerials: [PartSerial] = []
     @State private var purchaseDate: Date?
@@ -266,6 +272,10 @@ struct WeaponEditorView: View {
     @State private var notificationStatus = UNAuthorizationStatus.notDetermined
 
     private var sortedSelection: [Caliber] { calibers.sorted { $0.name < $1.name } }
+    /// Makers matching what is typed, shown below the field while it has focus.
+    private var manufacturerSuggestions: [String] {
+        manufacturerFocused ? Manufacturers.suggestions(for: manufacturer, used: allWeapons.map(\.manufacturer)) : []
+    }
     private var canSave: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && (weapon != nil || !calibers.isEmpty)
             && PartSerial.cleaned(extraSerials) != nil
@@ -275,9 +285,15 @@ struct WeaponEditorView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name, z. B. SIG P210", text: $name)
                     TextField("Hersteller (optional)", text: $manufacturer)
                         .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
+                        .focused($manufacturerFocused)
+                    ForEach(manufacturerSuggestions, id: \.self) { s in
+                        Button(s) { manufacturer = s; nameFocused = true }
+                    }
+                    TextField("Modell, z. B. P210", text: $name)
+                        .focused($nameFocused)
                     // The picker shows the chosen row (icon and name) itself; an icon in the label doubled it.
                     Picker("Kategorie", selection: $category) {
                         ForEach(WeaponCategory.allCases) { c in
