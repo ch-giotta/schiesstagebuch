@@ -182,13 +182,16 @@ struct EntryEditorView: View {
                 Section {
                     pickerRow(term("Waffe"), selection: $weapon, items: weapons, label: \.name, add: .weapon,
                               subtitle: { $0.pickerSerial(show: showSerial) })
+                    // Shown also with one choice (Raven 2026-12-21). An older Stich without one keeps «–» to pick.
                     if !barrelChoices.isEmpty {
                         SearchablePicker(title: "Lauf".loc, selection: $barrel,
-                                         choices: PickerChoice.optional(barrelChoices, keeping: barrel, none: nil, title: \.displayName))
+                                         choices: PickerChoice.optional(barrelChoices, keeping: barrel,
+                                                                         none: barrel == nil ? "–" : nil, title: \.displayName))
                     }
                     if !caliberChoices.isEmpty {
                         SearchablePicker(title: "Kaliber".loc, selection: $caliber,
-                                         choices: PickerChoice.optional(caliberChoices, none: nil, title: \.name))
+                                         choices: PickerChoice.optional(caliberChoices, none: caliber == nil ? "–" : nil,
+                                                                         title: \.name))
                     }
                     pickerRow("Munition", selection: $ammunition, items: fittingAmmunition,
                               label: \.displayName, add: .ammunition)
