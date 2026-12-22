@@ -33,6 +33,9 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(app.textFields["Stich"].firstMatch.exists, "The form does not start with the Stich")
         XCTAssertFalse(app.textFields["Anlass"].exists, "The Anlass is changed on the event's screen")
         XCTAssertFalse(app.datePickers["Datum"].exists, "The date is changed on the event's screen")
+        // The sample Stgw 90 has one barrel with one calibre: both rows show anyway (Raven 2026-12-21).
+        XCTAssertTrue(hasRow("Lauf"), "No «Lauf» row for a single barrel")
+        XCTAssertTrue(hasRow("Kaliber"), "No «Kaliber» row for a single calibre")
         let split = app.buttons["Probe/Wertung"].firstMatch
         XCTAssertTrue(scroll(to: split), "No «Probe/Wertung» segment")
         split.tap()
@@ -263,5 +266,11 @@ final class EditorPickerUITests: XCTestCase {
             app.swipeUp(velocity: .slow)
         }
         return element.exists && element.isHittable
+    }
+
+    /// A form picker row: a button labelled «Title, value» or a text with the title.
+    private func hasRow(_ title: String) -> Bool {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch.exists
+            || app.staticTexts[title].firstMatch.exists
     }
 }
