@@ -45,7 +45,7 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(probe.waitForExistence(timeout: 5), "No Probeschüsse field")
         // Clear the field before typing: a double tap does not always select the 0, and the 3 then
         // landed before it (30 Probe on Maple, 2026-12-22).
-        probe.tap()
+        probe.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap() // caret after the 0
         probe.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "3")
         editor.buttons["Sichern"].tap()
         XCTAssertTrue(app.staticTexts["Probe"].waitForExistence(timeout: 5), "No split on the entry")
