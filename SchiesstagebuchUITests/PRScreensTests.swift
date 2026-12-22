@@ -797,8 +797,14 @@ final class PRScreensTests: XCTestCase {
     /// The new-firearm sheet: its first barrel, then the manufacturer field suggesting makers while typing.
     private func newWeaponStops() {
         if open(app.buttons["Waffe hinzufügen"].firstMatch) {
-            reveal(app.textFields.matching(NSPredicate(format: "placeholderValue ENDSWITH %@", "Lauf (optional)")).firstMatch)
+            // The first barrel is a row under «Läufe», opening the same editor as later barrels.
+            let barrel = app.buttons["barrelRow"].firstMatch
+            reveal(barrel)
             snap("06b-Neue-Waffe-Lauf")
+            if open(barrel) {
+                snap("06ba-Neue-Waffe-Lauf-bearbeiten")
+                app.buttons["Abbrechen"].firstMatch.tap()
+            }
             app.buttons["Abbrechen"].firstMatch.tap()
         }
         guard open(app.buttons["Waffe hinzufügen"].firstMatch) else { return }

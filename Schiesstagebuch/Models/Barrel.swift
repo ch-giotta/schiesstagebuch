@@ -203,3 +203,54 @@ extension Set {
         return remaining.isEmpty ? self : remaining
     }
 }
+
+/// A barrel's fields in the barrel editor. For a firearm that is not saved yet the editor keeps them
+/// here, and saving the firearm makes the barrel from them, so a new firearm's barrel is edited in the
+/// same editor as later ones (Raven 2026-12-21).
+struct BarrelDraft {
+    var name = ""
+    var serialNumber = ""
+    var calibers: Set<Caliber> = []
+    var installedOn: Date?
+    var removedOn: Date?
+    var previousShots = 0
+    var expectedLifeShots = 0
+    var notes = ""
+
+    init() {}
+
+    init(_ barrel: Barrel) {
+        name = barrel.name
+        serialNumber = barrel.serialNumber
+        calibers = Set(barrel.calibers ?? [])
+        installedOn = barrel.installedOn
+        removedOn = barrel.removedOn
+        previousShots = barrel.previousShots
+        expectedLifeShots = barrel.expectedLifeShots
+        notes = barrel.notes
+    }
+
+    var sortedCalibers: [Caliber] {
+        Caliber.keepingGroupsTogether(calibers.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
+    }
+
+    /// As `Barrel.displayName`: the label, else the calibres, else "Lauf".
+    var displayName: String {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        if !trimmed.isEmpty { return trimmed }
+        let summary = sortedCalibers.map(\.name).joined(separator: ", ")
+        return summary.isEmpty ? "Lauf".loc : summary
+    }
+
+    /// Writes the fields to `barrel`, trimmed; a removal date before the fitted date becomes the fitted date.
+    func apply(to barrel: Barrel) {
+        barrel.name = name.trimmingCharacters(in: .whitespaces)
+        barrel.serialNumber = serialNumber.trimmingCharacters(in: .whitespaces)
+        barrel.calibers = calibers.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        barrel.installedOn = installedOn
+        barrel.removedOn = removedOn.map { max($0, installedOn ?? $0) }
+        barrel.previousShots = max(0, previousShots)
+        barrel.expectedLifeShots = max(0, expectedLifeShots)
+        barrel.notes = notes
+    }
+}

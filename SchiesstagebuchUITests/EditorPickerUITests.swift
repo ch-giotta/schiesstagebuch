@@ -257,6 +257,42 @@ final class EditorPickerUITests: XCTestCase {
     }
 
     /// Swipes up until `element` can be tapped.
+    /// A new firearm's first barrel is a row under «Läufe» that opens the barrel editor, as for a saved
+    /// firearm (Raven 2026-12-21); saving the firearm makes the barrel with the calibre picked there.
+    func testNewFirearmGetsItsBarrelFromTheBarrelEditor() {
+        app.tabBars.buttons["Waffen"].firstMatch.tap()
+        let add = app.buttons["Waffe hinzufügen"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        let model = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "Modell, z. B. P210")).firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 5))
+        model.tap()
+        model.typeText("Testpistole\n")
+        let firearm = app.navigationBars["Neue Waffe"]
+        XCTAssertFalse(firearm.buttons["Sichern"].isEnabled, "Saved without a calibre")
+        let barrel = app.buttons["barrelRow"].firstMatch
+        XCTAssertTrue(scroll(to: barrel), "No barrel row in the new-firearm form")
+        barrel.tap()
+        XCTAssertTrue(app.navigationBars["Lauf bearbeiten"].waitForExistence(timeout: 5), "The barrel editor did not open")
+        app.buttons["chooseCalibers"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("9x19\n")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "9x19 mm")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["9x19 mm"].waitForExistence(timeout: 5), "9x19 mm not on the barrel")
+        app.navigationBars["Lauf bearbeiten"].buttons["Sichern"].tap()
+        // Back in the firearm form, the row names the barrel by its calibre.
+        XCTAssertTrue(firearm.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["9x19 mm"].firstMatch.exists, "The barrel row does not show the calibre")
+        XCTAssertTrue(firearm.buttons["Sichern"].isEnabled, "Cannot save with a calibre")
+        firearm.buttons["Sichern"].tap()
+        let saved = app.staticTexts["Testpistole"].firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5), "The firearm is not in the list")
+        saved.tap()
+        XCTAssertTrue(app.staticTexts["9x19 mm"].firstMatch.waitForExistence(timeout: 5), "The firearm has no 9x19 mm barrel")
+    }
+
     private func scroll(to element: XCUIElement, attempts: Int = 12) -> Bool {
         for _ in 0..<attempts {
             if element.exists && element.isHittable { return true }

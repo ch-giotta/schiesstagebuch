@@ -11882,29 +11882,6 @@
         }
       }
     },
-    "Seriennummer Lauf (optional)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barrel serial number (optional)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numéro de série du canon (facultatif)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numero di serie della canna (facoltativo)"
-          }
-        }
-      }
-    },
     "Seriennummer in der Sportgeräteauswahl": {
       "extractionState": "manual",
       "localizations": {
