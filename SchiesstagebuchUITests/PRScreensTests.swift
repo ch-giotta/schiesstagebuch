@@ -382,9 +382,9 @@ final class PRScreensTests: XCTestCase {
         snap("00-Willkommen")
     }
 
-    /// The editor of a Stich in an Anlass with two: the footer says what applies to both (date, range and
-    /// Anlass; the weather is each Stich's own).
-    func testEditorFooterWithSeveralStiche() {
+    /// The editor of a Stich in an Anlass with two: the same form as for a new Stich, without the Anlass's
+    /// date, range and name (Raven 2026-12-21).
+    func testEditingAStichOfSeveral() {
         tab("Tagebuch")
         guard open(app.staticTexts["Feldschiessen"].firstMatch), open(app.buttons["Stich hinzufügen"].firstMatch) else { return }
         app.buttons["Sichern"].firstMatch.tap()
