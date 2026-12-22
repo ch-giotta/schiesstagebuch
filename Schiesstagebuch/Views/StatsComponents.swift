@@ -146,7 +146,7 @@ struct ResultTrendChart: View {
                         Text(trend.category?.title ?? term("Ohne Waffe").loc).font(.subheadline.weight(.semibold))
                     }
                     chart(trend.entries.compactMap { e in
-                        e.score.percentage.map { Point(id: e.id, date: e.date, percent: $0, position: e.statsPosition) }
+                        e.score.percentage.map { Point(id: e.id, date: e.date, percent: $0, position: e.position) }
                     })
                 }
             }

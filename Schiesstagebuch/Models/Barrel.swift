@@ -110,15 +110,6 @@ extension Weapon {
     /// True when the firearm has more than one barrel, so the UI shows per-barrel detail.
     var hasSeveralBarrels: Bool { (barrels ?? []).count > 1 }
 
-    /// Whether the firearm's page lists its barrels: with several, and for a single barrel that has
-    /// something of its own to show. Its serial number, its shots from before and its wear were asked for
-    /// in the editor and then shown nowhere (review 2026-11-27).
-    var showsBarrels: Bool {
-        hasSeveralBarrels || (barrels ?? []).contains {
-            !$0.serialNumber.trimmingCharacters(in: .whitespaces).isEmpty || $0.previousShots > 0 || $0.expectedLifeShots > 0
-        }
-    }
-
     /// Barrels fitted on that day, whatever their calibre.
     func mountedBarrels(on date: Date) -> [Barrel] {
         sortedBarrels.filter { $0.isMounted(on: date) }
@@ -162,7 +153,7 @@ extension Weapon {
     }
 
     /// Makes sure a barrel fires this calibre, adding a barrel for it when none does. Used by
-    /// the old-app import and by restoring backups from before barrels.
+    /// the Schusszähler import and the screenshot data.
     @discardableResult
     func ensureBarrel(for caliber: Caliber, in context: ModelContext) -> Barrel {
         if let existing = sortedBarrels.first(where: { ($0.calibers ?? []).contains(caliber) }) { return existing }

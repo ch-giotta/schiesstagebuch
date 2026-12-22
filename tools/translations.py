@@ -73,13 +73,16 @@ T = {
     "Archivierte zeigen": ("Show archived", "Afficher les archivées", "Mostra archiviate"),
     "Aus": ("Off", "Désactivé", "Disattivato"),
     "Ein": ("On", "Activé", "Attivato"),
-    "Ausgewählt": ("Selected", "Sélectionnés", "Selezionati"),
     "Ausrüstung": ("Equipment", "Équipement", "Equipaggiamento"),
     "Backup exportieren": ("Export backup", "Exporter une sauvegarde", "Esporta backup"),
     "Backup stammt aus einer neueren App-Version.": (
         "This backup was made by a newer version of the app.",
         "Cette sauvegarde provient d'une version plus récente de l'app.",
         "Questo backup proviene da una versione più recente dell'app."),
+    "Backup stammt aus einer zu alten Testversion der App.": (
+        "This backup was made by a test version of the app that is too old.",
+        "Cette sauvegarde provient d'une version de test de l'app trop ancienne.",
+        "Questo backup proviene da una versione di prova dell'app troppo vecchia."),
     "Backup wiederherstellen": ("Restore backup", "Restaurer une sauvegarde", "Ripristina backup"),
     "Backup wiederherstellen?": ("Restore a backup?", "Restaurer une sauvegarde ?", "Ripristinare un backup?"),
     "Backup wählen": ("Choose backup", "Choisir la sauvegarde", "Scegli il backup"),
@@ -188,7 +191,8 @@ T = {
     "Kaliber (Mehrzahl)": ("Calibres", "Calibres", "Calibri", "Kaliber"),
     "Kaliber bearbeiten": ("Edit calibre", "Modifier le calibre", "Modifica calibro"),
     "Kaliber suchen": ("Search calibres", "Rechercher un calibre", "Cerca calibro"),
-    "Kaliber wählen": ("Choose calibres", "Choisir les calibres", "Scegli i calibri"),
+    "Kaliber hinzufügen": ("Add calibre", "Ajouter un calibre", "Aggiungi calibro"),
+    "Kaliber wählen": ("Choose calibre", "Choisir un calibre", "Scegli un calibro"),
     "Katalog": ("Catalogue", "Catalogue", "Catalogo"),
     "Ein Kaliber aus dem Katalog gehört zu deinen, sobald du es wählst. Seltene zeigt erst die Suche.": (
         "A calibre from the catalogue becomes yours as soon as you choose it. Rare ones appear only in the search.",
@@ -683,10 +687,6 @@ T = {
         "At least one calibre. Add swappable barrels after saving.",
         "Au moins un calibre. Ajoute les canons interchangeables après l'enregistrement.",
         "Almeno un calibro. Aggiungi le canne intercambiabili dopo il salvataggio."),
-    "Weitere Läufe nur für Wechselläufe oder nach einem Laufwechsel. Dann zählt die App die Schüsse auch pro Lauf.": (
-        "Add barrels only for swappable barrels or after a barrel replacement. The app then also counts shots per barrel.",
-        "N'ajoute des canons que pour des canons interchangeables ou après un changement de canon. L'app compte alors aussi les coups par canon.",
-        "Aggiungi canne solo se intercambiabili o dopo una sostituzione. L'app conta allora anche i colpi per canna."),
     "Nummer": ("Number", "Numéro", "Numero"),
     "Seriennummer Lauf (optional)": ("Barrel serial number (optional)", "Numéro de série du canon (facultatif)", "Numero di serie della canna (facoltativo)"),
     "Nummer fehlt.": ("Number missing.", "Numéro manquant.", "Numero mancante."),

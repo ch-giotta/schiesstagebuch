@@ -12,8 +12,6 @@ struct JournalItem: Identifiable {
 
     var date: Date { event?.date ?? entries.first?.date ?? .distantPast }
     var totalShots: Int { entries.totalShots }
-    /// Shown like a plain entry: the event has (at most) one Stich.
-    var isSingle: Bool { (event?.stichCount ?? 1) <= 1 && entries.count == 1 }
 
     /// Groups entries by their event, keeping the order in which the events first appear, and
     /// puts `emptyEvents` (those without a Stich) among them by date, newest first.

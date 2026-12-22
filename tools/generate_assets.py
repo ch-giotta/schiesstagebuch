@@ -16,6 +16,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from cartridges import CATALOGUE, DISPLAY_ALIASES, LOOKALIKES, LOOKALIKE_NAMES, PRIMERS, RIMFIRE, SHOT, LOOSE, BALL, MINIE, PELLET, is_blank, tags  # noqa: E402
 from outline import outline, bullet_profile  # noqa: E402
 from weapon_icons import ICONS  # noqa: E402
+import cartridges  # noqa: E402
+
+# The makers' case numbers ([case_numbers]); empty for a calibre-data from before the table.
+CASE_NUMBERS = getattr(cartridges, "CASE_NUMBERS", {})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Schiesstagebuch", "Resources")
@@ -38,6 +42,13 @@ def dimension_groups():
             if tuple(differ) == ("load",) for name in names}
 
 
+try:
+    from cartridges import is_shot_load  # noqa: E402
+except ImportError:  # a calibre-data from before its shot loads (SHOT_LOADS); drop this once the pin has them
+    def is_shot_load(name):
+        return False
+
+
 def blank(s):
     """No bullet, the case is the whole round (calibre-data's is_blank, as Kaliberfinder applies it): to cartridges
     only, not to a shot shell or a loose projectile, whose measurements can coincide the same way. The search
@@ -56,12 +67,20 @@ def build():
                     "kind": s["kind"], "outline": outline(s)}
             if s["name"] in groups:
                 item["dimensionGroup"] = groups[s["name"]]
+            # The old makers' case numbers («DWM 480C», «GR 927»), which the search finds only with the maker in
+            # front; the sources stay in calibre-data.
+            if CASE_NUMBERS.get(s["name"]):
+                item["caseNumbers"] = list(CASE_NUMBERS[s["name"]][0])
             # calibre-data's status: no longer in regular production, or unlikely to be found. The
             # app keeps rare calibres behind the search; absent means current and common.
             for tag in tags(s["name"]):
                 item[tag] = True
             if blank(s):
                 item["blank"] = True
+                # A blank whose case holds shot (the .22 Long Shot, the Flobert à plombs rounds; calibre-data
+                # SHOT_LOADS): drawn as a blank, found by the shot words («Schrot»), not the blank words.
+                if is_shot_load(s["name"]):
+                    item["shotLoad"] = True
             calibers.append(item)
     names = {c["name"] for c in calibers}
     unknown = set(DISPLAY_ALIASES) - names
@@ -89,7 +108,7 @@ def preview(calibers, icons, path):
         if "head" in o:
             parts += f'<path d="{o["head"]}" fill="{"#a7adb4" if o.get("headMaterial") == "steel" else "#e3c16f"}" stroke="#333" stroke-width="0.25"/>'
         if "bullet" in o:
-            fill = {"steel": "#a7adb4", "cupronickel": "#c8cbce", "plastic": "#edede6", "lead": "#8a8c91"}.get(o.get("todayBulletMaterial", o.get("bulletMaterial")), "#b87333" if "case" in o else "#8a8c91")
+            fill = {"steel": "#a7adb4", "cupronickel": "#c8cbce", "plastic": "#edede6", "rubber": "#3a3a3c", "lead": "#8a8c91"}.get(o.get("todayBulletMaterial", o.get("bulletMaterial")), "#b87333" if "case" in o else "#8a8c91")
             parts += f'<path d="{o["bullet"]}" fill="{fill}" stroke="#333" stroke-width="0.25"/>'
         if "patch" in o:
             parts += f'<path d="{o["patch"]}" fill="#f2ede0" stroke="#333" stroke-width="0.25"/>'

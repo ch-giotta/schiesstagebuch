@@ -117,11 +117,10 @@ struct EntryListView: View {
             ForEach(sections, id: \.month) { section in
                 Section {
                     ForEach(section.items) { item in
-                        // Every row opens its Anlass, also one with a single Stich: Stiche are added there.
+                        // Every Anlass gets the same row, also one with a single Stich (Raven 2026-12-21): it opens
+                        // the Anlass, where Stiche are added.
                         if let event = item.event {
-                            NavigationLink(value: event) {
-                                if item.isSingle, let entry = item.entries.first { EntryRow(entry: entry) } else { EventRow(event: event, entries: item.entries) }
-                            }
+                            NavigationLink(value: event) { EventRow(event: event, entries: item.entries) }
                         } else if let entry = item.entries.first {
                             NavigationLink(value: entry) { EntryRow(entry: entry) }
                         }
@@ -233,7 +232,7 @@ struct EntryRow: View {
     }
 }
 
-/// A list row for an event with several Stiche.
+/// The journal's row for an Anlass, whatever number of Stiche it has.
 struct EventRow: View {
     let event: ShootingEvent
     /// The day's column grows with the text size; fixed at 40 pt, «28» broke into two lines.
