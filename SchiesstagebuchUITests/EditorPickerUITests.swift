@@ -43,8 +43,10 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(scroll(to: app.staticTexts["Probeschüsse"].firstMatch), "No Probeschüsse row after switching")
         let probe = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "0")).firstMatch
         XCTAssertTrue(probe.waitForExistence(timeout: 5), "No Probeschüsse field")
-        probe.doubleTap() // selects the 0, so the 3 replaces it instead of landing before it
-        probe.typeText("3")
+        // Clear the field before typing: a double tap does not always select the 0, and the 3 then
+        // landed before it (30 Probe on Maple, 2026-12-22).
+        probe.tap()
+        probe.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "3")
         editor.buttons["Sichern"].tap()
         XCTAssertTrue(app.staticTexts["Probe"].waitForExistence(timeout: 5), "No split on the entry")
         // The values can come a moment after the labels while the screen redraws; separate checks say which one is missing.
