@@ -1928,29 +1928,6 @@
         }
       }
     },
-    "Ausgewählt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sélectionnés"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selezionati"
-          }
-        }
-      }
-    },
     "Ausrüstung": {
       "extractionState": "manual",
       "localizations": {
@@ -2039,6 +2016,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questo backup proviene da una versione più recente dell'app."
+          }
+        }
+      }
+    },
+    "Backup stammt aus einer zu alten Testversion der App.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup was made by a test version of the app that is too old."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sauvegarde provient d'une version de test de l'app trop ancienne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo backup proviene da una versione di prova dell'app troppo vecchia."
           }
         }
       }
@@ -6310,6 +6310,29 @@
         }
       }
     },
+    "Kaliber hinzufügen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add calibre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un calibre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi calibro"
+          }
+        }
+      }
+    },
     "Kaliber suchen": {
       "extractionState": "manual",
       "localizations": {
@@ -6339,19 +6362,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose calibres"
+            "value": "Choose calibre"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir les calibres"
+            "value": "Choisir un calibre"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli i calibri"
+            "value": "Scegli un calibro"
           }
         }
       }
@@ -13396,29 +13419,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avanti"
-          }
-        }
-      }
-    },
-    "Weitere Läufe nur für Wechselläufe oder nach einem Laufwechsel. Dann zählt die App die Schüsse auch pro Lauf.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add barrels only for swappable barrels or after a barrel replacement. The app then also counts shots per barrel."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "N'ajoute des canons que pour des canons interchangeables ou après un changement de canon. L'app compte alors aussi les coups par canon."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiungi canne solo se intercambiabili o dopo una sostituzione. L'app conta allora anche i colpi per canna."
           }
         }
       }

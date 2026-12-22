@@ -94,10 +94,10 @@ final class WeaponOwnershipTests: ModelTestCase {
 
     func testBackupWithoutDatesStillLoads() throws {
         let json = """
-        {"version": 1, "exportedAt": "2026-01-01T00:00:00Z", "calibers": [], "ammunition": [], "ranges": [],
+        {"version": 3, "exportedAt": "2026-01-01T00:00:00Z", "calibers": [], "ammunition": [], "ranges": [],
          "maintenance": [], "entries": [],
          "weapons": [{"id": "6F1B1C4E-0000-4000-8000-000000000001", "name": "P210", "isArchived": false,
-                      "caliberIDs": [], "cleaningIntervalShots": 0, "cleaningIntervalDays": 0,
+                      "cleaningIntervalShots": 0, "cleaningIntervalDays": 0,
                       "serviceIntervalShots": 0, "serviceIntervalDays": 0}]}
         """
         try Backup.restore(from: Data(json.utf8), into: context)

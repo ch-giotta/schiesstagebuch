@@ -285,19 +285,6 @@ struct WeatherRecord: Codable, Hashable {
         return recordsByDefault(for: weapon, in: entries) ? (current ?? WeatherRecord()) : nil
     }
 
-    /// Until 2026-11-10 the weather was recorded per Anlass (Raven: it belongs to the Stich). Carries what
-    /// an event still holds to its Stiche without weather of their own, then clears it; returns whether
-    /// anything moved. Runs at every start and after a restore, so data from older devices follows too.
-    @discardableResult
-    static func moveToStiche(in context: ModelContext) -> Bool {
-        let events = (try? context.fetch(FetchDescriptor<ShootingEvent>(predicate: #Predicate { $0.weatherData != nil }))) ?? []
-        for event in events {
-            for entry in event.entries ?? [] where entry.weatherData == nil { entry.weatherData = event.weatherData }
-            event.weatherData = nil
-        }
-        return !events.isEmpty
-    }
-
     /// What a further Stich of the Anlass starts with: the observations of the Stich before, without the
     /// measured values (temperature, humidity, pressure). Those belong to that Stich's hour; the row for
     /// Apple Weather fetches this one's.
@@ -317,14 +304,6 @@ struct WeatherRecord: Codable, Hashable {
         var r = self
         r.conditions = conditions.normalized()
         return r
-    }
-}
-
-extension ShootingEvent {
-    /// The weather of backups and stores from before 2026-11-10, until `WeatherRecord.moveToStiche` carries it to the Stiche.
-    var weather: WeatherRecord? {
-        get { weatherData.flatMap { try? JSONDecoder().decode(WeatherRecord.self, from: $0) } }
-        set { weatherData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 }
 

@@ -133,11 +133,8 @@ struct BarrelEditorView: View {
         NavigationStack {
             Form {
                 Section {
-                    Button { choosingCalibers = true } label: {
-                        LabeledContent("Kaliber", value: calibers.isEmpty ? "Wählen".loc : "\(calibers.count)")
-                    }
-                    .accessibilityIdentifier("chooseCalibers")
                     SelectedCaliberRows(selection: $calibers)
+                    AddCaliberButton { choosingCalibers = true }
                 } footer: {
                     Text("Mindestens ein Kaliber, auch mehrere.")
                 }
@@ -195,8 +192,8 @@ struct BarrelEditorView: View {
                 }
             }
             .sheet(isPresented: $choosingCalibers) {
-                CaliberMultiPicker(all: allCalibers, selection: $calibers,
-                                   preferred: weapon.category.preferredCaliberCategories)
+                CaliberPicker(all: allCalibers, selection: $calibers,
+                              preferred: weapon.category.preferredCaliberCategories)
             }
             .confirmationDialog("Lauf löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Löschen", role: .destructive) {
@@ -275,7 +272,7 @@ extension View {
     }
 }
 
-/// The chosen calibres under the «Kaliber» button. Swipe left to remove one; the last one stays.
+/// The chosen calibres, above the «Kaliber hinzufügen» row. Swipe left to remove one; the last one stays.
 struct SelectedCaliberRows: View {
     @Binding var selection: Set<Caliber>
 

@@ -171,20 +171,14 @@ final class LotResultTests: ModelTestCase {
         XCTAssertFalse(PositionResultsChart.shows([entries[0], entries[4]]), "one position and none: nothing to compare")
     }
 
-    func testStichesWithoutPositionCountInTheWeaponTypesUsualOne() {
-        // Saved before positions were recorded: a service rifle's old results stay with its liegend ones.
+    func testStichesWithoutPositionCountAsWithoutPosition() {
+        // What the Stich shows is what counts (Raven 2026-12-21): «–» is «Ohne Stellung», not the firearm type's usual one.
         let ammo = Ammunition(name: "GP 90"); context.insert(ammo)
         let a = lot("A", ammo), b = lot("B", ammo)
-        let stgw = Weapon(name: "Stgw 90"), hunting = Weapon(name: "Blaser")
-        context.insert(stgw); context.insert(hunting)
-        stgw.category = .serviceRifle; hunting.category = .huntingRifle
-        let entries = [entry(a, result: "90 %", weapon: stgw), entry(b, result: "85 %", weapon: stgw, position: .prone),
-                       entry(a, result: "80 %", weapon: hunting)]
-        XCTAssertEqual(entries.map(\.statsPosition), [.prone, .prone, nil], "a hunting rifle has no usual position")
-        XCTAssertNil(entries[0].position, "nothing is written to the entry")
+        let stgw = Weapon(name: "Stgw 90"); context.insert(stgw); stgw.category = .serviceRifle
+        let entries = [entry(a, result: "90 %", weapon: stgw), entry(b, result: "85 %", weapon: stgw, position: .prone)]
         let groups = entries.lotComparisons
-        XCTAssertEqual(groups.map { $0.positions.map(\.position) }, [[.prone], [nil]])
-        XCTAssertEqual(groups[0].lots.map(\.number), ["A", "B"])
+        XCTAssertEqual(groups.map { $0.positions.map(\.position) }, [[.prone, nil]])
     }
 
     func testPositionsAreComparedPerFirearm() {

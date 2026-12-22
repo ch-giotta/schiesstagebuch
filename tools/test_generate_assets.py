@@ -1,5 +1,6 @@
 """Tests for the calibre catalogue generator: python3 -m unittest discover -s tools -p 'test_*.py'"""
 import json, os, subprocess, sys, unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 import generate_assets  # noqa: E402
@@ -85,13 +86,22 @@ class BlankTests(unittest.TestCase):
             o = calibers[name]["outline"]
             self.assertNotIn("bullet", o, name)
             self.assertIn("case", o, name)
-        self.assertEqual({n for n, c in calibers.items() if c.get("blank")},
+        self.assertEqual({n for n, c in calibers.items() if c.get("blank") and not c.get("shotLoad")},
                          {".22 SH (5.6/11)", "6.8/11", "9 mm PA Blanc", "8 mm Blanc", ".315 Blanc", "9 mm R Blanc", ".320 Court Blanc",
                           ".45 K Blanc", ".22 Long Blanc", "6 mm Flobert Blanc"}, "the search finds them as blanks")
         self.assertNotIn("blank", calibers[".22 LR"])
         self.assertEqual(calibers["9 mm R Blanc"]["kind"], "rimmed")
         self.assertIn("9 mm R Knall", calibers["9 mm R Blanc"]["displayAliases"])
         self.assertIn("9mmrk", calibers["9 mm R Blanc"]["aliases"], "«9 mm R.K.» finds it (calibre-data #203)")
+
+    def test_shot_loads_are_blanks_flagged_for_the_shot_words(self):
+        """calibre-data's shot loads (SHOT_LOADS: a crimped case that holds shot) are blanks to draw, with a flag the
+        search reads; a round that is no shot load gets no key, so its entry stays as it was."""
+        with mock.patch.object(generate_assets, "is_shot_load", lambda name: name == ".22 Long Blanc"):
+            calibers = {c["name"]: c for c in generate_assets.build()[0]}
+        self.assertEqual((calibers[".22 Long Blanc"]["blank"], calibers[".22 Long Blanc"]["shotLoad"]), (True, True))
+        self.assertNotIn("shotLoad", calibers[".22 SH (5.6/11)"])
+        self.assertNotIn("shotLoad", calibers["9x19 mm"])
 
 
 class CalibreDataSubmoduleTests(unittest.TestCase):
@@ -184,7 +194,8 @@ class CatalogueOnlyDataTests(unittest.TestCase):
         """calibre-data eafed3b: the cannon rounds (Kanone), tip colours and fired-by lists are for the
         catalogue only; the app knows six categories and reads none of them."""
         from cartridges import ALL_CATALOGUE, COLOUR_CODES, FIRED_BY
-        calibers = generate_assets.build()[0]
+        # shotLoad is only on calibre-data's shot loads (BlankTests), so it stays out of the fields compared below.
+        calibers = [{k: v for k, v in c.items() if k != "shotLoad"} for c in generate_assets.build()[0]]
         cannon = {s["name"] for cat, items in ALL_CATALOGUE if cat == "Kanone" for s in items}
         self.assertTrue(cannon)
         self.assertFalse(cannon & {c["name"] for c in calibers})
@@ -192,7 +203,20 @@ class CatalogueOnlyDataTests(unittest.TestCase):
                          {"Randfeuer", "Kurzwaffe", "Langwaffe", "Schwarzpulver", "Flinte", "Luftdruck"})
         self.assertTrue(COLOUR_CODES and FIRED_BY)
         self.assertEqual(set().union(*calibers), {"id", "name", "category", "kind", "aliases", "displayAliases",
-                                                  "dimensionGroup", "outline", "obsolete", "rare", "blank"})
+                                                  "dimensionGroup", "outline", "obsolete", "rare", "blank"}
+                         | ({"caseNumbers"} if generate_assets.CASE_NUMBERS else set()))
+
+    def test_case_numbers_only_where_calibre_data_has_them(self):
+        """calibre-data's [case_numbers] reach the app for its search («DWM 480C»); a calibre without any gets no
+        key, so its entry stays as it was."""
+        saved = generate_assets.CASE_NUMBERS
+        try:
+            generate_assets.CASE_NUMBERS = {"9x19 mm": (("DWM 480C", "GR 927"), "book:krcma p. 214")}
+            by_name = {c["name"]: c for c in generate_assets.build()[0]}
+        finally:
+            generate_assets.CASE_NUMBERS = saved
+        self.assertEqual(by_name["9x19 mm"]["caseNumbers"], ["DWM 480C", "GR 927"])
+        self.assertNotIn("caseNumbers", by_name[".308 Winchester"])
 
     def test_obsolete_and_rare_are_flagged(self):
         """calibre-data #114: `obsolete` and `rare` (cartridges.tags) go into the JSON so the app can keep

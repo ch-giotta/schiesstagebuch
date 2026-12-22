@@ -359,8 +359,8 @@ struct WeaponEditorView: View {
                 }
             }
             .sheet(isPresented: $choosingCalibers) {
-                CaliberMultiPicker(all: allCalibers, selection: $calibers,
-                                   preferred: category.preferredCaliberCategories)
+                CaliberPicker(all: allCalibers, selection: $calibers,
+                              preferred: category.preferredCaliberCategories)
             }
             .sheet(item: $editingBarrel) { b in
                 if let weapon { BarrelEditorView(weapon: weapon, barrel: b) }
@@ -383,47 +383,27 @@ struct WeaponEditorView: View {
         }
     }
 
-    /// A new weapon starts with one barrel: its calibres and optional number.
+    /// A new weapon starts with one barrel: its calibres and optional number, under «Läufe» as later.
     private var firstBarrelSection: some View {
         Section {
-            Button { choosingCalibers = true } label: {
-                LabeledContent("Kaliber", value: calibers.isEmpty ? "Wählen".loc : "\(calibers.count)")
-            }
             SelectedCaliberRows(selection: $calibers)
+            AddCaliberButton { choosingCalibers = true }
             SerialField(title: "Seriennummer Lauf (optional)", text: $barrelSerial)
         } header: {
-            Text("Kaliber")
+            Text("Läufe")
         } footer: {
             Text("Mindestens ein Kaliber. Wechselläufe fügst du nach dem Sichern hinzu.")
         }
     }
 
-    /// Barrels of an existing weapon; changes there are saved right away. With a single barrel
-    /// (e.g. a revolver) it reads as the weapon's calibres, and barrel details stay out of sight.
-    @ViewBuilder
+    /// Barrels of an existing weapon, also a single one (Raven 2026-12-21: hiding it was irritating);
+    /// changes there are saved right away.
     private func barrelsSection(_ weapon: Weapon) -> some View {
-        if !weapon.hasSeveralBarrels, let only = weapon.sortedBarrels.first {
-            Section {
-                Button { editingBarrel = only } label: {
-                    LabeledContent("Kaliber", value: only.caliberSummary.isEmpty ? "Wählen".loc : only.caliberSummary)
-                }
-                .foregroundStyle(.primary)
-                Button { addingBarrel = true } label: { Label("Lauf hinzufügen", systemImage: "plus") }
-            } header: {
-                Text("Kaliber")
-            } footer: {
-                Text("Weitere Läufe nur für Wechselläufe oder nach einem Laufwechsel. Dann zählt die App die Schüsse auch pro Lauf.")
-            }
-        } else {
-            severalBarrelsSection(weapon)
-        }
-    }
-
-    private func severalBarrelsSection(_ weapon: Weapon) -> some View {
         Section {
             ForEach(weapon.sortedBarrels) { b in
                 Button { editingBarrel = b } label: { BarrelRow(barrel: b) }
                     .foregroundStyle(.primary)
+                    .accessibilityIdentifier("barrelRow")
                     .barrelSwipeToDelete(b, of: weapon) { swipedBarrel = $0 }
             }
             Button { addingBarrel = true } label: { Label("Lauf hinzufügen", systemImage: "plus") }
@@ -559,6 +539,16 @@ struct SerialNumbersSection: View {
     }
 }
 
+/// Opens the calibre list, which adds one calibre each time.
+struct AddCaliberButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { Label("Kaliber hinzufügen", systemImage: "plus") }
+            .accessibilityIdentifier("chooseCalibers")
+    }
+}
+
 struct SerialField: View {
     let title: String
     @Binding var text: String
@@ -601,8 +591,9 @@ struct OptionalDateRow: View {
     }
 }
 
-/// Searchable, grouped multi-select over the user's calibres and the catalogue.
-struct CaliberMultiPicker: View {
+/// Searchable, grouped list of the user's calibres and the catalogue. Tapping a calibre adds it to `selection`
+/// and closes the list; for another calibre the user opens it again (Raven, 2026-12-21).
+struct CaliberPicker: View {
     /// The user's records, archived ones too: an archived record hides its catalogue entry.
     let all: [Caliber]
     @Binding var selection: Set<Caliber>
@@ -612,14 +603,14 @@ struct CaliberMultiPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
     @State private var adding = false
+    @State private var addedOwn = false
 
     private var choices: [CaliberChoice] { CaliberChoice.all(all) }
-    private var selected: [CaliberChoice] { selection.map(CaliberChoice.init(record:)).sorted { $0.name < $1.name } }
 
-    /// Calibres with the same measurements as a selected one (e.g. 7.62 NATO for .308 Win), not yet selected.
+    /// Calibres with the same measurements as one already chosen (e.g. 7.62 NATO for .308 Win), not chosen yet.
     private var sameDimensions: [CaliberChoice] {
         var seen = Set<CaliberChoice>()
-        let selected = self.selected, choices = self.choices
+        let selected = selection.map(CaliberChoice.init(record:)), choices = self.choices
         return selected.flatMap { $0.sameDimensions(in: choices) }
             .filter { !selected.contains($0) && seen.insert($0).inserted }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -633,21 +624,24 @@ struct CaliberMultiPicker: View {
             .map { ($0.key, CaliberChoice.keepingGroupsTogether($0.value.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending })) }
     }
 
+    /// `selection` with `choice` added; its record is made now for a catalogue entry. Never removes:
+    /// a calibre already chosen stays, and the editor's rows remove one by swiping.
+    @MainActor
+    static func picking(_ choice: CaliberChoice, into selection: Set<Caliber>, context: ModelContext,
+                        defaults: UserDefaults = .standard) -> Set<Caliber> {
+        selection.union([choice.record(in: context, defaults: defaults)])
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                if !selection.isEmpty && search.isEmpty {
-                    Section("Ausgewählt") {
-                        ForEach(selected) { row($0) }
-                    }
-                    if !sameDimensions.isEmpty {
-                        Section {
-                            ForEach(sameDimensions) { row($0) }
-                        } header: {
-                            Text("Gleiche Abmessungen")
-                        } footer: {
-                            Text("Diese Patronen haben dieselben Masse. Prüfe die Angaben des Herstellers, bevor du sie im selben Lauf verschiesst.")
-                        }
+                if search.isEmpty && !sameDimensions.isEmpty {
+                    Section {
+                        ForEach(sameDimensions) { row($0) }
+                    } header: {
+                        Text("Gleiche Abmessungen")
+                    } footer: {
+                        Text("Diese Patronen haben dieselben Masse. Prüfe die Angaben des Herstellers, bevor du sie im selben Lauf verschiesst.")
                     }
                 }
                 ForEach(groups, id: \.0) { group in
@@ -658,14 +652,20 @@ struct CaliberMultiPicker: View {
             .navigationTitle("Kaliber wählen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Abbrechen") { dismiss() }.accessibilityIdentifier("cancelCaliberPicker")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { adding = true } label: { Label("Eigenes Kaliber", systemImage: "plus") }
                 }
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() }.bold() }
             }
-            .sheet(isPresented: $adding) {
-                CaliberEditorView(caliber: nil, initialName: search) { selection.insert($0) }
-            }
+            // A calibre made here is picked like one from the list: the list closes once its editor has.
+            .sheet(isPresented: $adding, onDismiss: { if addedOwn { dismiss() } }, content: {
+                CaliberEditorView(caliber: nil, initialName: search) {
+                    selection.insert($0)
+                    addedOwn = true
+                }
+            })
         }
     }
 
@@ -673,7 +673,8 @@ struct CaliberMultiPicker: View {
         let picked = c.record.map(selection.contains) ?? false
         return Button {
             // Picking a catalogue entry makes its record; a record left unused goes at the next start.
-            if picked, let r = c.record { selection.remove(r) } else { selection.insert(c.record(in: context)) }
+            selection = Self.picking(c, into: selection, context: context)
+            dismiss()
         } label: {
             HStack {
                 CartridgeView(choice: c).frame(width: 18, height: 30)

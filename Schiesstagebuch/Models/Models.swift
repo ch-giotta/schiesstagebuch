@@ -103,7 +103,8 @@ extension CaliberLike {
 
     /// Whether the name, a printed name or a search name from the catalogue ("Pist Pat 41", "K31") contains `query`,
     /// or a word of its type («Platzpatrone», «blank») starts with it, or these hold each of the query's words in any
-    /// order, so «.22 Platzpatrone» finds the .22 blanks. A type word counts from its start and from four letters:
+    /// order, so «.22 Platzpatrone» finds the .22 blanks. A case number («DWM 480C») counts only from its maker on
+    /// (`CaliberCatalog.findsCaseNumber`). A type word counts from its start and from four letters:
     /// inside the words, «car» (cartouche à blanc), «lan» (blank) or «rot» (Schrot) would list whole shelves. A category
     /// («Flinte», «handgun») counts only when the whole query starts it: inside a category word «long» (arme longue) or
     /// «kurz» (Kurzwaffe) would turn «.22 Long Rifle» or «9 mm kurz» into a whole shelf. All compared the way the
@@ -118,6 +119,7 @@ extension CaliberLike {
             names.contains { $0.contains(text) } || (text.count >= 4 && types.contains { $0.hasPrefix(text) })
         }
         if hit(whole) { return true }
+        if CaliberCatalog.findsCaseNumber(query, in: CaliberCatalog.caseNumberKeys(id: catalogID)) { return true }
         if whole.count >= 4, CaliberCatalog.categoryKeys(category).contains(where: { $0.hasPrefix(whole) }) { return true }
         let words = query.split { $0.isWhitespace || $0 == "/" }.map { CaliberCatalog.searchKey(String($0)) }.filter { !$0.isEmpty }
         return !words.isEmpty && words.allSatisfy(hit)
@@ -303,8 +305,6 @@ final class ShootingEvent {
     var date: Date = Date.now
     /// Anlass, e.g. "Training", "Feldschiessen"; empty when none was entered.
     var name: String = ""
-    /// Weather as JSON (`WeatherRecord`); nil when none was recorded, e.g. indoors.
-    var weatherData: Data?
     /// `ScoringSystem` raw value: how the Stiche are scored.
     var scoringSystemRaw: String = "rings"
     /// IPSC only: division, e.g. "Production"; empty when not entered.
@@ -403,8 +403,6 @@ final class Entry {
     var filterColor: String = ""
     /// Second filter stacked with `filterColor` ("" = none), e.g. +0.25.
     var secondFilterColor: String = ""
-    /// Until 2026-11-10 a lens value; kept for stores and iCloud, no longer shown.
-    var diopter: Double?
     /// Diopter corrections of this Stich in clicks: up (negative: down) and right (negative: left); both nil when none.
     var diopterUp: Int?
     var diopterRight: Int?
