@@ -501,7 +501,7 @@ final class BarrelTests: ModelTestCase {
         draft.apply(to: copy)
         XCTAssertEqual(copy.name, "Match")
         XCTAssertEqual(copy.serialNumber, "B2")
-        XCTAssertEqual(copy.calibers?.map(\.name), [".22 LR", "9x19 mm"])
+        XCTAssertEqual(Set(copy.calibers ?? []), [nine, rimfire])
         XCTAssertEqual(copy.installedOn, Date(timeIntervalSince1970: 0))
         XCTAssertNil(copy.removedOn)
         XCTAssertEqual(copy.previousShots, 300)

@@ -256,7 +256,6 @@ final class EditorPickerUITests: XCTestCase {
         app.buttons["Abbrechen"].firstMatch.tap()
     }
 
-    /// Swipes up until `element` can be tapped.
     /// A new firearm's first barrel is a row under «Läufe» that opens the barrel editor, as for a saved
     /// firearm (Raven 2026-12-21); saving the firearm makes the barrel with the calibre picked there.
     func testNewFirearmGetsItsBarrelFromTheBarrelEditor() {
@@ -279,11 +278,13 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("9x19\n")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "9x19 mm")).firstMatch.tap()
+        let nineMM = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "9x19 mm")).firstMatch
+        XCTAssertTrue(nineMM.waitForExistence(timeout: 5), "9x19 mm not in the calibre list")
+        nineMM.tap()
         XCTAssertTrue(app.staticTexts["9x19 mm"].waitForExistence(timeout: 5), "9x19 mm not on the barrel")
         app.navigationBars["Lauf bearbeiten"].buttons["Sichern"].tap()
         // Back in the firearm form, the row names the barrel by its calibre.
-        XCTAssertTrue(firearm.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Lauf bearbeiten"].waitForNonExistence(timeout: 5), "The barrel editor stayed open")
         XCTAssertTrue(app.staticTexts["9x19 mm"].firstMatch.exists, "The barrel row does not show the calibre")
         XCTAssertTrue(firearm.buttons["Sichern"].isEnabled, "Cannot save with a calibre")
         firearm.buttons["Sichern"].tap()
@@ -293,6 +294,7 @@ final class EditorPickerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["9x19 mm"].firstMatch.waitForExistence(timeout: 5), "The firearm has no 9x19 mm barrel")
     }
 
+    /// Swipes up until `element` can be tapped.
     private func scroll(to element: XCUIElement, attempts: Int = 12) -> Bool {
         for _ in 0..<attempts {
             if element.exists && element.isHittable { return true }

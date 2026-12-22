@@ -162,6 +162,11 @@ struct BarrelEditorView: View {
     @State private var didLoad = false
 
     private var sortedSelection: [Caliber] { calibers.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } }
+    /// A new firearm's only barrel is its default one, and so is a saved firearm's only barrel.
+    private var showsDefaultSwitch: Bool {
+        guard let weapon else { return false }
+        return weapon.hasSeveralBarrels || barrel == nil
+    }
     private var canDelete: Bool { barrel != nil && onDelete != nil && (weapon?.barrels ?? []).count > 1 }
 
     var body: some View {
@@ -177,13 +182,12 @@ struct BarrelEditorView: View {
                 Section {
                     TextField("Bezeichnung (optional)", text: $name)
                     SerialField(title: "Seriennummer (optional)", text: $serialNumber)
-                    // A new firearm's only barrel is its default one.
-                    if let weapon, weapon.hasSeveralBarrels || barrel == nil {
+                    if showsDefaultSwitch {
                         Toggle("Standardlauf", isOn: $isDefault)
                             .disabled(barrel?.isDefault == true) // off would leave the firearm without one: pick another
                     }
                 } footer: {
-                    Text("Der Standardlauf ist bei neuen Einträgen vorausgewählt.")
+                    if showsDefaultSwitch { Text("Der Standardlauf ist bei neuen Einträgen vorausgewählt.") }
                 }
 
                 Section {
@@ -191,7 +195,8 @@ struct BarrelEditorView: View {
                     if hasInstalled {
                         DatePicker("Datum", selection: $installedOn, displayedComponents: .date)
                     }
-                    Toggle("Ausgebaut", isOn: $hasRemoved)
+                    // A new firearm's first barrel is the one it has: nothing to remove yet.
+                    if draft == nil { Toggle("Ausgebaut", isOn: $hasRemoved) }
                     if hasRemoved {
                         DatePicker("Datum", selection: $removedOn, in: (hasInstalled ? installedOn : .distantPast)...,
                                    displayedComponents: .date)
@@ -271,9 +276,11 @@ struct BarrelEditorView: View {
 
     private var edited: BarrelDraft {
         var d = BarrelDraft()
-        d.name = name; d.serialNumber = serialNumber; d.calibers = calibers
+        d.name = name.trimmingCharacters(in: .whitespaces)
+        d.serialNumber = serialNumber.trimmingCharacters(in: .whitespaces)
+        d.calibers = calibers
         d.installedOn = hasInstalled ? installedOn : nil
-        d.removedOn = hasRemoved ? removedOn : nil
+        d.removedOn = hasRemoved && draft == nil ? removedOn : nil
         d.previousShots = previousShots; d.expectedLifeShots = lifeShots; d.notes = notes
         return d
     }
