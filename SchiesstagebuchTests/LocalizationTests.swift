@@ -95,19 +95,14 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(try localized("Hitfaktor", "en"), "Hit factor")
     }
 
-    /// The barrel's number is its serial number: «Seriennummer» in the barrel editor, where the
-    /// barrel is obvious, and «Seriennummer Lauf» next to the firearm's own numbers.
+    /// The barrel's number is its serial number: «Seriennummer» in the barrel editor, also for a new
+    /// firearm's first barrel.
     func testBarrelNumberIsCalledSerialNumber() throws {
         let expected: [String: [String: String]] = [
             "Seriennummer (optional)": [
                 "en": "Serial number (optional)",
                 "fr": "Numéro de série (facultatif)",
                 "it": "Numero di serie (facoltativo)",
-            ],
-            "Seriennummer Lauf (optional)": [
-                "en": "Barrel serial number (optional)",
-                "fr": "Numéro de série du canon (facultatif)",
-                "it": "Numero di serie della canna (facoltativo)",
             ],
             "Für Teile mit eigener Nummer. Die Seriennummer eines Laufs erfasst du beim Lauf.": [
                 "en": "For parts with a number of their own. A barrel's serial number is entered with the barrel.",

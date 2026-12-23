@@ -78,6 +78,28 @@ struct BarrelRow: View {
     }
 }
 
+/// The row of a new firearm's first barrel, before the firearm is saved: like `BarrelRow`, without shots.
+struct BarrelDraftRow: View {
+    let draft: BarrelDraft
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let c = draft.sortedCalibers.first { CartridgeView(caliber: c).frame(width: 18, height: 30) }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(draft.displayName).font(.headline)
+                    Spacer()
+                    if draft.calibers.isEmpty { Text("Kaliber wählen").foregroundStyle(.secondary) }
+                }
+                if !draft.serialNumber.isEmpty {
+                    Text("\("Nr.".loc) \(draft.serialNumber)").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
 enum BarrelFormat {
     /// "fitted since 3 Mar 2024", "3 Mar 2024 – 1 Feb 2026", "removed 1 Feb 2026"; nil without dates.
     static func period(_ b: Barrel) -> String? {
@@ -101,11 +123,24 @@ enum BarrelFormat {
 }
 
 struct BarrelEditorView: View {
-    let weapon: Weapon
+    /// Nil while the firearm is new: then the editor works on `draft`.
+    let weapon: Weapon?
     let barrel: Barrel?
     /// Called instead of deleting here; the presenting screen deletes once the sheet is gone.
     /// Without it (or for the only barrel) there is no delete button.
     var onDelete: (() -> Void)?
+    private var draft: Binding<BarrelDraft>?
+    private let category: WeaponCategory
+
+    init(weapon: Weapon, barrel: Barrel?, onDelete: (() -> Void)? = nil) {
+        self.weapon = weapon; self.barrel = barrel; self.onDelete = onDelete
+        category = weapon.category
+    }
+
+    /// The first barrel of a firearm that is not saved yet.
+    init(draft: Binding<BarrelDraft>, category: WeaponCategory) {
+        weapon = nil; barrel = nil; self.draft = draft; self.category = category
+    }
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -127,7 +162,12 @@ struct BarrelEditorView: View {
     @State private var didLoad = false
 
     private var sortedSelection: [Caliber] { calibers.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } }
-    private var canDelete: Bool { barrel != nil && onDelete != nil && (weapon.barrels ?? []).count > 1 }
+    /// A new firearm's only barrel is its default one, and so is a saved firearm's only barrel.
+    private var showsDefaultSwitch: Bool {
+        guard let weapon else { return false }
+        return weapon.hasSeveralBarrels || barrel == nil
+    }
+    private var canDelete: Bool { barrel != nil && onDelete != nil && (weapon?.barrels ?? []).count > 1 }
 
     var body: some View {
         NavigationStack {
@@ -142,12 +182,12 @@ struct BarrelEditorView: View {
                 Section {
                     TextField("Bezeichnung (optional)", text: $name)
                     SerialField(title: "Seriennummer (optional)", text: $serialNumber)
-                    if weapon.hasSeveralBarrels || barrel == nil {
+                    if showsDefaultSwitch {
                         Toggle("Standardlauf", isOn: $isDefault)
                             .disabled(barrel?.isDefault == true) // off would leave the firearm without one: pick another
                     }
                 } footer: {
-                    Text("Der Standardlauf ist bei neuen Einträgen vorausgewählt.")
+                    if showsDefaultSwitch { Text("Der Standardlauf ist bei neuen Einträgen vorausgewählt.") }
                 }
 
                 Section {
@@ -155,7 +195,8 @@ struct BarrelEditorView: View {
                     if hasInstalled {
                         DatePicker("Datum", selection: $installedOn, displayedComponents: .date)
                     }
-                    Toggle("Ausgebaut", isOn: $hasRemoved)
+                    // A new firearm's first barrel is the one it has: nothing to remove yet.
+                    if draft == nil { Toggle("Ausgebaut", isOn: $hasRemoved) }
                     if hasRemoved {
                         DatePicker("Datum", selection: $removedOn, in: (hasInstalled ? installedOn : .distantPast)...,
                                    displayedComponents: .date)
@@ -183,7 +224,7 @@ struct BarrelEditorView: View {
                 }
             }
             .interactiveDismissDisabled() // only Abbrechen or Sichern closes it
-            .navigationTitle(barrel == nil ? "Neuer Lauf".loc : "Lauf bearbeiten".loc)
+            .navigationTitle(barrel == nil && draft == nil ? "Neuer Lauf".loc : "Lauf bearbeiten".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
@@ -193,7 +234,7 @@ struct BarrelEditorView: View {
             }
             .sheet(isPresented: $choosingCalibers) {
                 CaliberPicker(all: allCalibers, selection: $calibers,
-                              preferred: weapon.category.preferredCaliberCategories)
+                              preferred: category.preferredCaliberCategories)
             }
             .confirmationDialog("Lauf löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Löschen", role: .destructive) {
@@ -210,35 +251,51 @@ struct BarrelEditorView: View {
     private func load() {
         guard !didLoad else { return }
         didLoad = true
+        if let draft { show(draft.wrappedValue); return }
+        guard let weapon else { return }
         guard let barrel else {
             // A new barrel is often a replacement: start from the default barrel's calibres.
             calibers = Set(weapon.preferredBarrel(on: .now)?.calibers ?? [])
             isDefault = (weapon.barrels ?? []).isEmpty
             return
         }
-        name = barrel.name
-        serialNumber = barrel.serialNumber
-        calibers = Set(barrel.calibers ?? [])
+        show(BarrelDraft(barrel))
         isDefault = barrel.isDefault
-        if let d = barrel.installedOn { hasInstalled = true; installedOn = d }
-        if let d = barrel.removedOn { hasRemoved = true; removedOn = d }
-        previousShots = barrel.previousShots
-        lifeShots = barrel.expectedLifeShots
-        notes = barrel.notes
+    }
+
+    private func show(_ d: BarrelDraft) {
+        name = d.name
+        serialNumber = d.serialNumber
+        calibers = d.calibers
+        if let date = d.installedOn { hasInstalled = true; installedOn = date }
+        if let date = d.removedOn { hasRemoved = true; removedOn = date }
+        previousShots = d.previousShots
+        lifeShots = d.expectedLifeShots
+        notes = d.notes
+    }
+
+    private var edited: BarrelDraft {
+        var d = BarrelDraft()
+        d.name = name.trimmingCharacters(in: .whitespaces)
+        d.serialNumber = serialNumber.trimmingCharacters(in: .whitespaces)
+        d.calibers = calibers
+        d.installedOn = hasInstalled ? installedOn : nil
+        d.removedOn = hasRemoved && draft == nil ? removedOn : nil
+        d.previousShots = previousShots; d.expectedLifeShots = lifeShots; d.notes = notes
+        return d
     }
 
     private func save() {
+        if let draft {
+            draft.wrappedValue = edited
+            dismiss()
+            return
+        }
+        guard let weapon else { return }
         let target = barrel ?? Barrel()
         if barrel == nil { context.insert(target) }
-        target.name = name.trimmingCharacters(in: .whitespaces)
-        target.serialNumber = serialNumber.trimmingCharacters(in: .whitespaces)
         target.keepEntries(changingCalibersTo: sortedSelection)
-        target.calibers = sortedSelection
-        target.installedOn = hasInstalled ? installedOn : nil
-        target.removedOn = hasRemoved ? max(removedOn, target.installedOn ?? removedOn) : nil
-        target.previousShots = max(0, previousShots)
-        target.expectedLifeShots = max(0, lifeShots)
-        target.notes = notes
+        edited.apply(to: target)
         if barrel == nil { target.weapon = weapon }
         if isDefault { weapon.makeDefault(target) } else { target.isDefault = false }
         try? context.save()

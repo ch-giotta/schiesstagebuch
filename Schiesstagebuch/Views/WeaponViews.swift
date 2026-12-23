@@ -237,7 +237,6 @@ struct WeaponEditorView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Caliber.name) private var allCalibers: [Caliber]
     @Query private var allWeapons: [Weapon]
 
     @State private var name = ""
@@ -249,9 +248,9 @@ struct WeaponEditorView: View {
     @State private var purchaseDate: Date?
     @State private var saleDate: Date?
     @State private var category: WeaponCategory = .other
-    /// Calibres and serial of the first barrel, for a new weapon.
-    @State private var calibers: Set<Caliber> = []
-    @State private var barrelSerial = ""
+    /// The first barrel of a new weapon, edited in the barrel editor and made on saving.
+    @State private var firstBarrel = BarrelDraft()
+    @State private var editingFirstBarrel = false
     @State private var isArchived = false
     /// The sale date switched on in this editor archived the firearm; switching it off again undoes that.
     @State private var archivedBySale = false
@@ -261,7 +260,6 @@ struct WeaponEditorView: View {
     @State private var serviceDays = 0
     @State private var diopterModeRaw = ""
     @AppStorage(SportFeatures.key) private var features: SportFeatures = []
-    @State private var choosingCalibers = false
     @State private var editingBarrel: Barrel?
     @State private var addingBarrel = false
     @State private var swipedBarrel: Barrel?
@@ -271,13 +269,12 @@ struct WeaponEditorView: View {
     @Environment(\.openURL) private var openURL
     @State private var notificationStatus = UNAuthorizationStatus.notDetermined
 
-    private var sortedSelection: [Caliber] { calibers.sorted { $0.name < $1.name } }
     /// Makers matching what is typed, shown below the field while it has focus.
     private var manufacturerSuggestions: [String] {
         manufacturerFocused ? Manufacturers.suggestions(for: manufacturer, used: allWeapons.map(\.manufacturer)) : []
     }
     private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && (weapon != nil || !calibers.isEmpty)
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && (weapon != nil || !firstBarrel.calibers.isEmpty)
             && PartSerial.cleaned(extraSerials) != nil
     }
 
@@ -358,9 +355,8 @@ struct WeaponEditorView: View {
                         .disabled(!canSave || !Weapon.ownershipDatesValid(purchase: purchaseDate, sale: saleDate))
                 }
             }
-            .sheet(isPresented: $choosingCalibers) {
-                CaliberPicker(all: allCalibers, selection: $calibers,
-                              preferred: category.preferredCaliberCategories)
+            .sheet(isPresented: $editingFirstBarrel) {
+                BarrelEditorView(draft: $firstBarrel, category: category)
             }
             .sheet(item: $editingBarrel) { b in
                 if let weapon { BarrelEditorView(weapon: weapon, barrel: b) }
@@ -383,12 +379,12 @@ struct WeaponEditorView: View {
         }
     }
 
-    /// A new weapon starts with one barrel: its calibres and optional number, under «Läufe» as later.
+    /// A new weapon starts with one barrel, listed and edited as later ones (Raven 2026-12-21).
     private var firstBarrelSection: some View {
         Section {
-            SelectedCaliberRows(selection: $calibers)
-            AddCaliberButton { choosingCalibers = true }
-            SerialField(title: "Seriennummer Lauf (optional)", text: $barrelSerial)
+            Button { editingFirstBarrel = true } label: { BarrelDraftRow(draft: firstBarrel) }
+                .foregroundStyle(.primary)
+                .accessibilityIdentifier("barrelRow")
         } header: {
             Text("Läufe")
         } footer: {
@@ -484,8 +480,7 @@ struct WeaponEditorView: View {
             context.insert(target)
             let barrel = Barrel(calibers: [])
             context.insert(barrel)
-            barrel.calibers = sortedSelection
-            barrel.serialNumber = barrelSerial.trimmingCharacters(in: .whitespaces)
+            firstBarrel.apply(to: barrel)
             barrel.isDefault = true
             barrel.weapon = target
             onCreate?(target)

@@ -688,7 +688,6 @@ T = {
         "Au moins un calibre. Ajoute les canons interchangeables après l'enregistrement.",
         "Almeno un calibro. Aggiungi le canne intercambiabili dopo il salvataggio."),
     "Nummer": ("Number", "Numéro", "Numero"),
-    "Seriennummer Lauf (optional)": ("Barrel serial number (optional)", "Numéro de série du canon (facultatif)", "Numero di serie della canna (facoltativo)"),
     "Nummer fehlt.": ("Number missing.", "Numéro manquant.", "Numero mancante."),
     "Nummern": ("Serial numbers", "Numéros", "Numeri"),
     "Schlitten": ("Slide", "Culasse mobile", "Carrello"),

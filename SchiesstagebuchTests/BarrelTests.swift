@@ -487,4 +487,48 @@ final class BarrelTests: ModelTestCase {
         XCTAssertEqual(other.loggedShots, 8, "an explicitly picked shotgun barrel keeps its entry")
         XCTAssertEqual((weapon.entries ?? []).totalShots, 33)
     }
+
+    // MARK: A new firearm's first barrel
+
+    func testDraftTakesABarrelsFieldsAndWritesThemBack() {
+        let b = barrel(" Match ", nine, rimfire, from: Date(timeIntervalSince1970: 0))
+        b.serialNumber = "A1"; b.previousShots = 300; b.expectedLifeShots = 5_000; b.notes = "Neu"
+        var draft = BarrelDraft(b)
+        XCTAssertEqual(draft.calibers, [nine, rimfire])
+        XCTAssertEqual(draft.serialNumber, "A1")
+        draft.serialNumber = " B2 "
+        let copy = Barrel(); context.insert(copy)
+        draft.apply(to: copy)
+        XCTAssertEqual(copy.name, "Match")
+        XCTAssertEqual(copy.serialNumber, "B2")
+        XCTAssertEqual(Set(copy.calibers ?? []), [nine, rimfire])
+        XCTAssertEqual(copy.installedOn, Date(timeIntervalSince1970: 0))
+        XCTAssertNil(copy.removedOn)
+        XCTAssertEqual(copy.previousShots, 300)
+        XCTAssertEqual(copy.expectedLifeShots, 5_000)
+        XCTAssertEqual(copy.notes, "Neu")
+    }
+
+    func testDraftKeepsRemovalAfterFittingAndShotsAboveZero() {
+        var draft = BarrelDraft()
+        draft.calibers = [nine]
+        draft.installedOn = Date(timeIntervalSince1970: 1_000)
+        draft.removedOn = Date(timeIntervalSince1970: 10)
+        draft.previousShots = -5
+        let b = Barrel(); context.insert(b)
+        draft.apply(to: b)
+        XCTAssertEqual(b.removedOn, Date(timeIntervalSince1970: 1_000))
+        XCTAssertEqual(b.previousShots, 0)
+    }
+
+    func testDraftIsNamedLikeTheBarrelItBecomes() {
+        var draft = BarrelDraft()
+        XCTAssertEqual(draft.displayName, "Lauf".loc)
+        draft.calibers = [nine, rimfire]
+        let b = Barrel(); context.insert(b); b.weapon = weapon
+        draft.apply(to: b)
+        XCTAssertEqual(draft.displayName, b.displayName)
+        draft.name = "Fest"
+        XCTAssertEqual(draft.displayName, "Fest")
+    }
 }
