@@ -112,7 +112,8 @@ struct EntryEditorView: View {
     /// The first Stich of an event: the sight follows the weapon picked, as there is no Stich before it.
     private var firstStich: Bool { entry == nil && addingTo?.stichCount == 0 }
 
-    /// Barrels fitted on the entry's day; the picker only shows when there is a real choice.
+    /// Barrels fitted on the entry's day. The picker shows also with one, as the firearm's page does
+    /// (Raven 2026-12-21: no single-barrel special case).
     private var barrelChoices: [Barrel] { weapon?.mountedBarrels(on: date) ?? [] }
 
     /// Calibres of the selected barrel, plus the entry's own if it is not among them.
@@ -181,13 +182,16 @@ struct EntryEditorView: View {
                 Section {
                     pickerRow(term("Waffe"), selection: $weapon, items: weapons, label: \.name, add: .weapon,
                               subtitle: { $0.pickerSerial(show: showSerial) })
-                    if barrelChoices.count > 1 {
+                    // Shown also with one choice (Raven 2026-12-21). An older Stich without one keeps «–» to pick.
+                    if !barrelChoices.isEmpty {
                         SearchablePicker(title: "Lauf".loc, selection: $barrel,
-                                         choices: PickerChoice.optional(barrelChoices, keeping: barrel, none: nil, title: \.displayName))
+                                         choices: PickerChoice.optional(barrelChoices, keeping: barrel,
+                                                                         none: barrel == nil ? "–" : nil, title: \.displayName))
                     }
-                    if caliberChoices.count > 1 {
+                    if !caliberChoices.isEmpty {
                         SearchablePicker(title: "Kaliber".loc, selection: $caliber,
-                                         choices: PickerChoice.optional(caliberChoices, none: nil, title: \.name))
+                                         choices: PickerChoice.optional(caliberChoices, none: caliber == nil ? "–" : nil,
+                                                                         title: \.name))
                     }
                     pickerRow("Munition", selection: $ammunition, items: fittingAmmunition,
                               label: \.displayName, add: .ammunition)
